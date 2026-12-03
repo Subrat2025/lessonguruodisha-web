@@ -8072,13 +8072,14 @@ async function handler(request, { params }) {
             const odiaCss = lpLoadOdiaFontCSS()
             const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
               ${odiaCss}
-              @page { size: A4 landscape; margin: 8mm; }
+              @page { size: A4 portrait; margin: 8mm; }
               body { font-family: 'Noto Sans Oriya Embedded','Noto Sans Devanagari Embedded','Inter','Noto Sans Oriya UI','Noto Sans Oriya','Noto Sans Devanagari','Kalinga','Lohit Odia','Nirmala UI',system-ui,sans-serif; color:#000; font-size:11pt; margin:0; text-rendering: optimizeLegibility; font-feature-settings: "liga" 1, "kern" 1; }
             </style></head><body>${payload.innerHtml}</body></html>`
             // One lesson plan = one A4 page (signatures at the bottom). The optional second
             // "engagement" page stays in the Word download only.
             const { countLessonSheets } = await import('@/lib/pdf-fit.js')
-            let pdf = await lpRenderHtmlToPdf(html, { orientation: 'landscape', margin: '8mm', fitPages: countLessonSheets(payload.innerHtml), hideSelector: '.lp-engagement' })
+            // A4 portrait (reads full-screen on a phone); short plans are enlarged to fill the page, long ones shrunk to fit
+            let pdf = await lpRenderHtmlToPdf(html, { orientation: 'portrait', margin: '8mm', fitPages: countLessonSheets(payload.innerHtml), hideSelector: '.lp-engagement', maxZoom: 1.6 })
             pdf = await pdfAddWatermark(pdf, {
               caption: wmCaption,
               footerCaption,
