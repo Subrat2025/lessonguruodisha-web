@@ -122,10 +122,10 @@ const top = (page, sel) => page.locator('.pg.in').last().locator(sel)
   for (let i = 0; i < 5; i++) await x.page.evaluate(() => LGHub.onBack())
   await x.page.waitForTimeout(500)
   if (await x.page.evaluate(() => LG.stackDepth) !== 0) errors.push('back did not close all screens')
-  // home "class" tile jumps straight to that class
-  await x.page.evaluate(() => document.querySelector('[data-cls]') && document.querySelector('[data-cls="5"]').click())
+  // a class link (/lessons?cls=5) jumps straight to that class
+  await x.page.evaluate(() => LG.open('/lessons?cls=5'))
   await x.page.waitForTimeout(900)
-  if (!(await x.page.evaluate(() => !!document.querySelector('.pg.in:last-child [data-bid]')))) errors.push('class tile did not open the books of that class')
+  if (!(await x.page.evaluate(() => !!document.querySelector('.pg.in:last-child [data-bid]')))) errors.push('class link did not open the books of that class')
   await x.page.evaluate(() => LG.popAll())
   await open(x.page, '/search'); await x.page.waitForTimeout(400)
   await top(x.page, '#q').fill('ଭଗ୍ନାଂଶ'); await shot(x.page, 'n17-search', 1000)

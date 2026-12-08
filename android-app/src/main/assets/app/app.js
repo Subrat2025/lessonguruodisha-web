@@ -142,22 +142,6 @@
     Array.from({ length: 10 }, (_, i) => ({ n: String(i + 1), t: 'Class ' + (i + 1), o: 'ଶ୍ରେଣୀ ' + od(i + 1) })))
   const CLASS_G = ['sunset', 'violet', 'teal', 'rose', 'blue', 'amber', 'green', 'fuchsia', 'indigo', 'sunset', 'teal']
 
-  const TIPS = [
-    ['Start every class with a 2-minute recall question — it boosts retention more than re-reading.', 'ପ୍ରତି କ୍ଲାସ ଆରମ୍ଭରେ ୨ ମିନିଟ୍ ପୂର୍ବ ଜ୍ଞାନ ପ୍ରଶ୍ନ ପଚାରନ୍ତୁ।'],
-    ['Call children by name and praise effort, not just answers. Confidence grows fast.', 'ପିଲାଙ୍କୁ ନାମରେ ଡାକନ୍ତୁ ଓ ଚେଷ୍ଟାକୁ ପ୍ରଶଂସା କରନ୍ତୁ।'],
-    ['Use local examples — market, farm, festival — to explain new concepts.', 'ନୂଆ ଧାରଣା ପାଇଁ ସ୍ଥାନୀୟ ଉଦାହରଣ ବ୍ୟବହାର କରନ୍ତୁ।'],
-    ['Pair a stronger learner with one who needs help. Both learn more.', 'ଦକ୍ଷ ଶିକ୍ଷାର୍ଥୀଙ୍କୁ ସାହାଯ୍ୟ ଦରକାର ଥିବା ପିଲା ସହ ଯୋଡ଼ନ୍ତୁ।'],
-    ['End with a one-line exit question to see who understood today’s lesson.', 'ଶେଷରେ ଗୋଟିଏ ଛୋଟ ପ୍ରଶ୍ନ ପଚାରି ବୁଝାମଣା ଯାଞ୍ଚ କରନ୍ତୁ।'],
-    ['Wait 5 seconds after asking a question. More hands will go up.', 'ପ୍ରଶ୍ନ ପଚାରିବା ପରେ ୫ ସେକେଣ୍ଡ ଅପେକ୍ଷା କରନ୍ତୁ।'],
-    ['Draw it! A quick sketch on the board makes abstract ideas concrete.', 'ବୋର୍ଡରେ ଛୋଟ ଚିତ୍ର ଆଙ୍କି ବୁଝାନ୍ତୁ।'],
-    ['Give homework that takes 15 minutes, not an hour. Consistency beats volume.', 'ଅଳ୍ପ କିନ୍ତୁ ନିୟମିତ ଗୃହକାର୍ଯ୍ୟ ଦିଅନ୍ତୁ।'],
-    ['Celebrate small wins on a class wall — progress you can see motivates everyone.', 'ଛୋଟ ସଫଳତାକୁ ମଧ୍ୟ ଉତ୍ସବ ପରି ପାଳନ କରନ୍ତୁ।'],
-    ['Plan tomorrow’s lesson today. Five minutes of planning saves thirty in class.', 'ଆସନ୍ତାକାଲିର ଯୋଜନା ଆଜି ହିଁ କରନ୍ତୁ।'],
-    ['Let learners explain to the class — teaching is the best way to learn.', 'ପିଲାଙ୍କୁ ମଧ୍ୟ ବୁଝାଇବାକୁ ସୁଯୋଗ ଦିଅନ୍ତୁ।'],
-    ['Mix it up: story, song, game or group work keeps young minds engaged.', 'ଗପ, ଗୀତ, ଖେଳ ଓ ଦଳଗତ କାର୍ଯ୍ୟ ମିଶାନ୍ତୁ।'],
-  ]
-  const OD_MONTHS = ['ଜାନୁଆରୀ', 'ଫେବୃଆରୀ', 'ମାର୍ଚ୍ଚ', 'ଅପ୍ରେଲ', 'ମେ', 'ଜୁନ', 'ଜୁଲାଇ', 'ଅଗଷ୍ଟ', 'ସେପ୍ଟେମ୍ବର', 'ଅକ୍ଟୋବର', 'ନଭେମ୍ବର', 'ଡିସେମ୍ବର']
-  const OD_DAYS = ['ରବିବାର', 'ସୋମବାର', 'ମଙ୍ଗଳବାର', 'ବୁଧବାର', 'ଗୁରୁବାର', 'ଶୁକ୍ରବାର', 'ଶନିବାର']
   const SUPPORT_WA = '918093414633'
 
   // ------------------------------------------------------------ state
@@ -285,13 +269,7 @@
     const p = n.split(/\s+/)
     return ((p[0] || '')[0] + ((p[1] || '')[0] || '')).toUpperCase()
   }
-  function greeting() {
-    const h = new Date().getHours()
-    if (h < 12) return ['Good morning', 'ଶୁଭ ସକାଳ', '☀️']
-    if (h < 17) return ['Good afternoon', 'ଶୁଭ ଅପରାହ୍ନ', '🌤️']
-    return ['Good evening', 'ଶୁଭ ସନ୍ଧ୍ୟା', '🌙']
-  }
-  const toolById = (id) => TOOLS.find(t => t.id === id)
+
   const gStyle = (g) => `background:${G[g][0]};--glow:${G[g][1]}`
 
   function timeAgo(ts) {
@@ -304,144 +282,114 @@
     return d + (d === 1 ? ' day ago' : ' days ago')
   }
 
-  function continueItem() {
-    const nav = LS.get('lg_navState_v1', null)
-    if (nav && nav.ts && Date.now() - nav.ts < 86400000 && nav.context) {
-      const c = nav.context
-      const cls = c.class && c.class.name, book = c.book && c.book.name, ch = c.chapter && c.chapter.name
-      const lesson = c.lesson && c.lesson.title
-      if (cls || book || ch) {
-        return {
-          small: [cls, book].filter(Boolean).join(' · ') || 'Lesson Plans',
-          title: lesson || ch || book || cls,
-          path: c.lesson && c.lesson.id ? '/lesson?id=' + encodeURIComponent(c.lesson.id)
-            : ch && c.chapter.id ? `/lesson-list?classId=${encodeURIComponent((c.class || {}).id || '')}&bookId=${encodeURIComponent((c.book || {}).id || '')}&chapterId=${encodeURIComponent(c.chapter.id)}`
-              : book && c.book.id ? `/chapters?classId=${encodeURIComponent((c.class || {}).id || '')}&bookId=${encodeURIComponent(c.book.id)}`
-                : '/lessons',
-          ts: nav.ts,
-        }
-      }
-    }
-    const last = LS.get('lgapp_last', null)
-    if (last && last.p && Date.now() - last.ts < 7 * 86400000) {
-      const p = last.p.split('?')[0]
-      const tool = TOOLS.find(t => t.path === p)
-      return { small: 'Last opened', title: tool ? tool.t : ((last.t || '').split(/[|—–]/)[0].trim() || 'Lesson Guru'), path: last.p, ts: last.ts }
-    }
-    return null
-  }
-
   function renderHome() {
     const u = state.user
     const sub = subInfo(u)
     const days = trackDay()
     const streak = streakOf(days)
-    const [gEn, gOd, gEm] = greeting()
     const now = new Date()
-    const week = LS.get('lgapp_week', {})
-    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7))
-    const activity = week.ws === monday.getTime() ? (week.n || 0) : 0
-    const goal = 10
-    const favClass = LS.get('lgapp_fav_class', null)
-    const tip = TIPS[Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000) % TIPS.length]
-    const cont = continueItem()
     const name = firstName(u)
 
-    const weekDots = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => {
-      const d = new Date(monday); d.setDate(monday.getDate() + i)
-      const k = dayKey(d)
-      return `<i class="${days.has(k) ? 'on' : ''} ${k === dayKey(now) ? 'today' : ''}">${l}</i>`
-    }).join('')
-
-    const streakMsg = streak <= 1
-      ? 'Your streak starts today! Come back tomorrow to make it 2 🔥'
-      : `Amazing consistency! Open tomorrow to reach ${streak + 1} days.`
-
-    // Home: one clear path — today's plan, 4 big tools, your class, a short row of other tools.
-    const FEATURE = [
-      ['lessons', 'violet', 'Chapter-wise, Balvatika–10'],
-      ['panchapadi', 'sunset', '5-step plans'],
-      ['qp', 'teal', 'Make & print papers'],
-      ['assess', 'rose', 'Tests with answer keys'],
+    // Home: same layout as the lessonguruodisha.in home page (no prices or store in the Play app)
+    const FEATURES = [
+      ['📚', 'Lesson Plans', 'Balvatika to Class 10', 'linear-gradient(135deg,#3B82F6,#4F46E5)', '/lessons'],
+      ['⭐', 'Short Lesson Plans', 'Ready-made daily plans', 'linear-gradient(135deg,#6366F1,#1D4ED8)', '/short-lesson-plans', 'NEW'],
+      ['🗓️', 'Daily 7-Period Plan', 'One-click daily generator', 'linear-gradient(135deg,#0EA5E9,#1D4ED8)', '/daily-plan'],
+      ['📅', 'Instant Daily Plan', 'One-time setup · one-click daily', 'linear-gradient(135deg,#D946EF,#BE185D)', '/instant-plan'],
+      ['📘', 'ପଞ୍ଚପଦୀ New Lesson Plan', 'Curricular Goals & Competencies · LO Based', 'linear-gradient(135deg,#334155,#4338CA 55%,#0D9488)', '/panchapadi', 'NEW'],
+      ['🏫', 'Multigrade Plan', '2–5 classes · one period', 'linear-gradient(135deg,#10B981,#0D9488)', '/multigrade'],
+      ['📚', 'Books Library', 'PDFs by chapter — view online', 'linear-gradient(135deg,#6366F1,#1D4ED8)', '/books'],
+      ['📝', 'Question Bank', 'Chapter-wise solved Q&A', 'linear-gradient(135deg,#06B6D4,#2563EB)', '/qbank'],
+      ['📖', 'Worksheets', 'Printable exercises', 'linear-gradient(135deg,#F59E0B,#EA580C)', '/lessons'],
+      ['🎯', 'LO Codes', 'Aligned with OCF', 'linear-gradient(135deg,#EC4899,#E11D48)', '/learning-outcomes'],
+      ['📊', 'Assessments', 'FA · SA · Observation · PDF', 'linear-gradient(135deg,#A855F7,#C026D3)', '/assessments'],
+      ['📄', 'Question Papers', 'Quick printable papers · with answer key', 'linear-gradient(135deg,#14B8A6,#0E7490)', '/question-papers'],
+      ['📘', 'Teaching Notes', 'Ready-to-use teaching notes', 'linear-gradient(135deg,#3B82F6,#4338CA)', '/resources'],
+      ['🎨', 'Classroom Activities', 'Engaging classroom activities', 'linear-gradient(135deg,#EAB308,#EA580C)', '/resources'],
+      ['📊', 'MCM Guide', 'Teacher-ready MCM reference', 'linear-gradient(135deg,#06B6D4,#2563EB)', '/mcm-test'],
+      ['📖', 'Abhidhana Kosa', 'Class-wise subject vocabulary', 'linear-gradient(135deg,#6366F1,#1D4ED8)', '/resources'],
     ]
-    const tiles = FEATURE.map(([id, g, line]) => {
-      const t = toolById(id)
-      return `<button class="tile tap" data-go="${t.path}" style="${gStyle(g)}">
-        ${t.b ? `<em class="tile-badge">${t.b}</em>` : ''}
-        <span class="tile-ic">${icon(t.i, 26, 2.2)}</span>
-        <span class="tile-t"><b>${t.t}</b><small class="od">${t.o}</small><i>${line}</i></span></button>`
-    }).join('')
-    const MORE = ['daily', 'qbank', 'abp', 'instant', 'multigrade', 'lo', 'mcm', 'res']
-    const more = MORE.map(id => {
-      const t = toolById(id)
-      return `<button class="mt tap" data-go="${t.path}"><span class="mt-ic" style="${gStyle(t.g)}">${icon(t.i, 22)}</span><span>${t.t}</span></button>`
-    }).join('') + `<button class="mt tap" data-tab-go="explore"><span class="mt-ic" style="${gStyle('slate')}">${icon('grid', 22)}</span><span>All Tools</span></button>`
-    const classGrid = CLASSES.map((c, i) => `<button class="cg tap ${favClass === c.n ? 'fav' : ''}" data-cls="${c.n}"><span class="n" style="${gStyle(CLASS_G[i])}">${c.n}</span><span>${c.n === 'B' ? 'Balvatika' : 'Class ' + c.n}</span></button>`).join('')
-      + `<button class="cg tap" data-go="/lessons"><span class="n" style="${gStyle('slate')}">${icon('grid', 18)}</span><span>All</span></button>`
+    const tiles = FEATURES.map(([e, t, d, bg, path, badge]) => `<button class="wt tap" data-go="${path}" style="background:${bg}">
+      <span class="wt-e">${e}</span>${badge ? `<em class="wt-b">${badge}</em>` : ''}
+      <span class="wt-t"><b>${t}</b><small>${d}</small></span><i class="wt-c"></i></button>`).join('')
+    const REVIEWS = [
+      ['👩‍🏫', 'Sunita Sahoo', 'Govt. UP School, Cuttack', 'Saves me 5 hours every week. Beautifully organized!'],
+      ['👨‍🏫', 'Bijay Mohanty', 'High School, Puri', 'Best lesson plan platform for Odisha teachers.'],
+      ['🌟', 'Rashmita Behera', 'Primary School, Khurda', 'My students love the activities I prepare from here!'],
+    ]
+    const chip = (t, c) => `<span class="wc" style="background:${c[0]};color:${c[1]}">${t}</span>`
+    const AJ = [['BV', ['#F5D0FE', '#701A75']], ['C1', ['#FECDD3', '#881337']], ['C2', ['#FED7AA', '#7C2D12']], ['C3', ['#A7F3D0', '#064E3B']], ['C4', ['#BFDBFE', '#1E3A8A']], ['C5', ['#E9D5FF', '#581C87']], ['C6', ['#99F6E4', '#134E4A']], ['C7', ['#C7D2FE', '#312E81']], ['C8', ['#FDE68A', '#78350F']]]
 
     $('#s-home').innerHTML = `
-      <header class="hero">
-        <div class="hero-top">
-          <button class="avatar tap" data-tab-go="profile">${esc(initials(u))}</button>
-          <div class="hello"><small>${gEn} ${gEm}</small><b>${name ? esc(name) : 'Welcome, Teacher'}</b></div>
-          <span class="pill"><span class="flame">🔥</span>${streak}</span>
+      <header class="wh">
+        <i class="wh-b1"></i><i class="wh-b2"></i>
+        <div class="wh-in">
+          <div class="wh-top">
+            <div class="wh-logo">🎓</div>
+            <div class="wh-name"><small>Lesson Guru Odisha</small><b>${sub.active ? '👑 Premium' : (name ? esc(name) : 'Welcome, Teacher')}</b></div>
+            <button class="avatar tap" data-tab-go="profile">${esc(initials(u))}</button>
+          </div>
+          <span class="wh-badge">⭐ Trusted by 12,500+ teachers</span>
+          <h1>Odisha's Complete<br><span>Lesson Plan</span> Platform</h1>
+          <p>📚 Balvatika to Class 10 Lesson Plans at Your Fingertips</p>
+          <div class="wh-btns">
+            <button class="tap wb-main" data-go="/lessons">🚀 Start Learning</button>
+            <button class="tap wb-ghost" data-go="/instant-search">🔍 Search</button>
+          </div>
         </div>
-        <h1><span class="od">${gOd}${name ? ', ' + esc(name) : ''}!</span><br>What will you teach today?</h1>
-        <button class="search tap" data-go="/instant-search">${icon('search', 20)}Search lessons, chapters, LO codes…<span class="kbd">AI</span></button>
       </header>
-      <div class="wrap lift stagger">
-        <div class="today tap" data-go="/daily-plan">
-          <div class="cal"><div class="m">${now.toLocaleString('en-IN', { month: 'short' })}</div><div class="d">${now.getDate()}</div></div>
-          <div class="today-body">
-            <div class="eyebrow"><i class="live"></i>Today's plan · ${now.toLocaleString('en-IN', { weekday: 'long' })}</div>
-            <h3>Your daily lesson plan is ready</h3>
-            <div class="od">${OD_DAYS[now.getDay()]}, ${od(now.getDate())} ${OD_MONTHS[now.getMonth()]}</div>
+      <div class="wstats"><div><b>12,500+</b><small>Teachers</small></div><div><b>8,400+</b><small>Lesson Plans</small></div><div><b>95%</b><small>Satisfaction</small></div><div><b>11</b><small>Classes</small></div></div>
+
+      <div class="wrap">
+        <button class="wbar tap" data-go="/abp" style="background:linear-gradient(135deg,#1f7a46,#241a5e)">
+          <span class="wbar-e">📘</span>
+          <span class="wbar-t"><b class="od">କାର୍ଯ୍ୟଭିତ୍ତିକ ପଞ୍ଚପଦୀ ପାଠ ଯୋଜନା <em>NEW</em></b><small class="od">ବାଲବାଟିକା → ଶ୍ରେଣୀ ୮ · ଅଧୀତି · ବୋଧ · ଅଭ୍ୟାସ · ପ୍ରୟୋଗ · ପ୍ରସାର</small></span>
+          <span class="wbar-go od">ଦେଖନ୍ତୁ →</span>
+        </button>
+
+        <button class="wcard tap" data-go="/instant-search" style="background:linear-gradient(135deg,#7C3AED,#4F46E5 50%,#2563EB)">
+          <i class="wcard-glow" style="background:rgba(253,224,71,.25)"></i>
+          <span class="wcard-e">⚡</span>
+          <span class="wcard-t"><span class="wtags"><em>NEW</em><em>👑 Members open full lessons</em></span><b>Instant Lesson Search</b><small>Class → Subject → Topic → Period · find any lesson in seconds</small></span>
+          <span class="wcard-c">${icon('chev', 20)}</span>
+        </button>
+
+        <button class="wcard tap" data-go="/abp" style="background:linear-gradient(135deg,#F43F5E,#C026D3 50%,#7E22CE)">
+          <i class="wcard-glow" style="background:rgba(251,191,36,.4)"></i>
+          <span class="wcard-t"><span class="wtags"><em>✨ NEW</em><em style="background:#FBBF24;color:#0F172A">CLASS 1 → 8</em></span><b>📅 Annual Lesson Plan</b><small class="od">ବାର୍ଷିକ ପାଠ୍ୟ ଖସଡ଼ା · Month-wise Chapters</small></span>
+          <span class="wcard-btn">🗂️ Full Plan</span>
+        </button>
+
+        <button class="wcard tap" data-go="/ajira-pathya-jojana" style="background:linear-gradient(135deg,#F59E0B,#F97316 50%,#F43F5E);display:block;text-align:left">
+          <i class="wcard-glow" style="background:rgba(253,224,71,.3)"></i>
+          <span style="display:flex;align-items:center;gap:12px;position:relative">
+            <span class="wcard-e">🌅</span>
+            <span class="wcard-t"><span class="wtags"><em>NEW</em><em>👑 Premium</em></span><b class="od">ଆଜିର ପାଠ୍ୟ ଯୋଜନା</b><small>Today's Lesson Plan · Balvatika – Class 8</small></span>
+            <span class="wcard-c">${icon('chev', 20)}</span>
+          </span>
+          <small class="wcard-note">📅 Pick any date · 🎨 Colour-coded classes · ✨ Subject-wise Panchapadi plans ready to teach.</small>
+          <span class="wchips">${AJ.map(([t, c]) => chip(t, c)).join('')}</span>
+        </button>
+
+        <div class="wsec"><h2>✨ Everything You Need</h2><small>All in one place for every classroom</small></div>
+        <div class="wgrid">${tiles}</div>
+
+        <div class="wsec"><h2>💬 What Teachers Say</h2><small>Loved by teachers across Odisha</small></div>
+        <div class="wrev">${REVIEWS.map(([e, n, r, t]) => `<div class="wr"><div class="wr-h"><span>${e}</span><div><b>${n}</b><small>${r}</small></div></div><p>“${t}”</p><div class="wr-s">★★★★★</div></div>`).join('')}</div>
+
+        <div class="wfoot">
+          <div class="wf-links">
+            <button data-go="/about">🎓 About Us</button><button data-go="/privacy">🔒 Privacy Policy</button>
+            <button data-go="/terms">📜 Terms &amp; Conditions</button><button data-go="/refund">💰 Refund Policy</button>
+            <button data-go="/contact">📞 Contact Us</button><button data-go="/sources">🏛️ Sources &amp; Disclaimer</button>
           </div>
-          <div class="go-btn">${icon('arrow', 22, 2.4)}</div>
+          <div class="wf-c"><span>📧 teacherutilitytoolkit@gmail.com</span><span>💬 WhatsApp: +91 80934 14633</span></div>
         </div>
-
-        ${cont ? `<div class="cont tap" data-go="${esc(cont.path)}" style="margin-top:14px">
-          <div class="thumb">${icon('book', 24)}</div>
-          <div class="t"><small>Continue · ${esc(cont.small)}</small><b>${esc(cont.title)}</b><small>${timeAgo(cont.ts)}</small></div>
-          <span class="chev">${icon('chev', 20)}</span>
-        </div>` : ''}
-
-        <div class="sec"><h2>Start here<small class="od">ଏଠାରୁ ଆରମ୍ଭ କରନ୍ତୁ</small></h2></div>
-        <div class="tiles">${tiles}</div>
-
-        <div class="sec"><h2>Choose your class<small class="od">ଶ୍ରେଣୀ ବାଛନ୍ତୁ</small></h2></div>
-        <div class="cgrid">${classGrid}</div>
-
-        <div class="sec"><h2>More tools<small class="od">ଅନ୍ୟ ସାଧନ</small></h2><button data-tab-go="explore">See all</button></div>
-        <div class="hscroll mts">${more}</div>
-
-        <div class="streak streak-sm">
-          <div class="streak-body">
-            <h3>🔥 ${streak} day${streak === 1 ? '' : 's'} streak · ${activity}/${goal} this week</h3>
-            <p>${streakMsg}</p>
-            <div class="week">${weekDots}</div>
-          </div>
-        </div>
-
-        <div class="tip" style="margin-top:14px"><div class="q-mark">“</div><small>💡 Tip of the day</small><p>${esc(tip[0])}</p><p class="od">${esc(tip[1])}</p></div>
-        <div class="made">Made with ❤️ for Odisha's teachers</div>
+        <div class="made">🇮🇳 Made with ❤️ for Odisha Teachers<br>© ${now.getFullYear()} Lesson Guru Odisha</div>
       </div>`
     drawHomeCloud()
     if (token() && !cloud.loading && Date.now() - (cloud.loadedAt || 0) > 30000) loadCloud()
     maybeMilestone(streak)
-  }
-
-  function countUp(root) {
-    $$('[data-count]', root).forEach(el => {
-      const target = +el.dataset.count, suf = el.dataset.suffix || '+'
-      const t0 = performance.now(), dur = 1200
-      const step = (t) => {
-        const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3)
-        el.textContent = Math.round(target * e).toLocaleString('en-IN') + suf
-        if (p < 1) requestAnimationFrame(step)
-      }
-      requestAnimationFrame(step)
-    })
   }
 
   function maybeMilestone(streak) {

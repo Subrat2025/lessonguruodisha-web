@@ -25096,6 +25096,7 @@ const App = () => {
     'mcm-test': '/mcm-test',
     'verify-mcm': '/verify-mcm',
     'app-plan': '/my-plan',
+    shortlessonplans: '/short-lesson-plans',
   }), [])
   const PATH_TO_VIEW = useMemo(() => {
     const m = {}
