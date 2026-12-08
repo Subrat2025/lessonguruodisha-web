@@ -184,24 +184,15 @@ public class MainActivity extends Activity {
         // Create the decor view first: on API 30+ PhoneWindow.getInsetsController() dereferences it
         // without a null check, so touching the insets controller earlier crashes the app.
         w.getDecorView();
-        w.setStatusBarColor(Color.TRANSPARENT);
+        // Edge-to-edge without the bar-colour setters Android 15 deprecates: the theme makes both bars
+        // transparent and the page pads itself with the real insets (--sat / --sab).
         if (Build.VERSION.SDK_INT >= 30) {
             w.setDecorFitsSystemWindows(false);
-            w.setNavigationBarColor(Color.TRANSPARENT);
-            if (Build.VERSION.SDK_INT >= 29) w.setNavigationBarContrastEnforced(false);
-        } else {
-            int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
-            if (Build.VERSION.SDK_INT >= 26) {
-                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                w.setNavigationBarColor(Color.WHITE);
-            } else {
-                w.setNavigationBarColor(C_DEEP);
-            }
-            w.getDecorView().setSystemUiVisibility(flags);
-        }
-        if (Build.VERSION.SDK_INT >= 28) {
+            w.setNavigationBarContrastEnforced(false);
             w.getAttributes().layoutInDisplayCutoutMode =
-                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        } else {
+            w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
         }
         applyBarAppearance();
     }

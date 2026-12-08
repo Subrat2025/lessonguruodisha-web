@@ -460,3 +460,13 @@ svg { display: block; }
 .mt span:last-child { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.25; color: var(--ink); }
 .streak.streak-sm { margin-top: 18px; padding: 16px 18px; }
 .streak.streak-sm h3 { font-size: 15px; }
+
+/* ---------- Tablets, foldables and landscape: keep the phone layout readable, centred ---------- */
+@media (min-width: 700px) {
+  :root { --mw: 640px; }
+  body { background: linear-gradient(180deg, #EFE9FF, #F6F3FF 40%); }
+  #app, #onboard > * { max-width: var(--mw); margin-left: auto; margin-right: auto; }
+  #app { background: var(--bg); min-height: 100vh; box-shadow: 0 0 60px -20px rgba(76, 29, 149, .25); }
+  .nav, #pages { left: calc(50% - var(--mw) / 2); right: calc(50% - var(--mw) / 2); }
+  .sheet-bg > * { max-width: var(--mw); margin-left: auto; margin-right: auto; }
+}

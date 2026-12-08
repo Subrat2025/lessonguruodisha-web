@@ -69,8 +69,8 @@ STYLE_APPTHEME = rid(3, 0)
 # style items: (attr name, kind, value)
 THEME_ITEMS = [
     ('windowBackground', 'color', COLORS[2][1]),
-    ('statusBarColor', 'color', COLORS[2][1]),
-    ('navigationBarColor', 'color', 0xFFFFFFFF),
+    ('statusBarColor', 'color', 0x00000000),      # transparent: edge-to-edge on every version
+    ('navigationBarColor', 'color', 0x00000000),
     ('colorPrimary', 'color', COLORS[0][1]),
     ('colorPrimaryDark', 'color', COLORS[2][1]),
     ('colorAccent', 'color', COLORS[1][1]),
@@ -95,7 +95,6 @@ def manifest():
         ('name', 'str', JAVA_PKG + '.MainActivity'),
         ('exported', 'bool', True),
         ('launchMode', 'int', 2),               # singleTask
-        ('screenOrientation', 'int', 1),        # portrait
         ('configChanges', 'hex', 0x3ff0),       # orientation|screenSize|keyboard|uiMode|density... keep WebView alive
         ('windowSoftInputMode', 'hex', 0x10),   # adjustResize
         ('theme', 'ref', STYLE_APPTHEME),
