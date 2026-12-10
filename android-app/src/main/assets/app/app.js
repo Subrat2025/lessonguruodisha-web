@@ -374,6 +374,11 @@
         <div class="wsec"><h2>✨ Everything You Need</h2><small>All in one place for every classroom</small></div>
         <div class="wgrid">${tiles}</div>
 
+        ${DIRECT && !sub.active ? `<button class="wcard tap wprem" data-tab-go="premium" style="background:linear-gradient(135deg,#FBBF24,#F97316 50%,#EF4444);display:block;text-align:left">
+          <i class="wcard-glow" style="background:rgba(255,255,255,.25)"></i><span class="wprem-cup">🏆</span>
+          <span class="wcard-t"><b>Ready to teach better?</b><small>Unlock every lesson plan, PDF and paper. Pay with UPI in the app.</small></span>
+          <span class="wprem-btn">👑 See Premium plans</span></button>` : ''}
+
         <div class="wsec"><h2>💬 What Teachers Say</h2><small>Loved by teachers across Odisha</small></div>
         <div class="wrev">${REVIEWS.map(([e, n, r, t]) => `<div class="wr"><div class="wr-h"><span>${e}</span><div><b>${n}</b><small>${r}</small></div></div><p>“${t}”</p><div class="wr-s">★★★★★</div></div>`).join('')}</div>
 
@@ -462,6 +467,23 @@
 
   // "My Plan": status only. The app is consumption-only (Google Play Payments policy) — nothing is
   // sold here; whatever the teacher's account has is unlocked automatically.
+  /** Direct app only: plan cards with prices; "Buy" opens the website checkout for that plan. */
+  function plansHtml(u) {
+    if (!state.plansAt || Date.now() - state.plansAt > 10 * 60 * 1000) { state.plansAt = Date.now(); refreshPlans().then(() => { if (state.tab === 'premium') renderPremium() }) }
+    const plans = (state.plans || []).slice().sort((a, b) => (b.popular ? 1 : 0) - (a.popular ? 1 : 0))
+    if (!plans.length) return `<div class="pl-h">Premium plans</div><div class="card" style="text-align:center;color:var(--muted)">Loading plans…</div>`
+    const per = (d) => !d ? '' : d >= 36000 ? 'Lifetime' : d >= 360 ? '1 year' : d >= 89 ? Math.round(d / 30) + ' months' : d + ' days'
+    return `<div class="pl-h">👑 Choose your Premium plan</div><div class="plans">${plans.map(p => `
+      <div class="plan ${p.popular ? 'pop' : ''}">
+        ${p.badge ? `<em class="plan-b">${esc(p.badge)}</em>` : ''}
+        <div class="plan-top"><span class="plan-e">${esc(p.emoji || '👑')}</span><div><b>${esc(p.name)}</b><small>${esc(p.tagline || per(p.days))}</small></div></div>
+        <div class="plan-price"><b>₹${esc(p.price)}</b>${Number(p.originalPrice) > Number(p.price) ? `<s>₹${esc(p.originalPrice)}</s>` : ''}<small>${per(p.days)}</small></div>
+        <ul>${(p.features || []).slice(0, 4).map(f => `<li>${esc(String(f).replace(/^[✅🎁\s]+/, ''))}</li>`).join('')}</ul>
+        <button class="btn ${p.popular ? 'btn-primary' : 'btn-soft'} tap" ${u ? `data-web="/plans?buy=${encodeURIComponent(p.id)}"` : 'data-go="/login"'}>${icon('crown', 18)} ${u ? 'Buy now' : 'Login to buy'}</button>
+      </div>`).join('')}</div>
+      <p class="pl-note">Pay with UPI, card or net banking. Premium opens on this account instantly.</p>`
+  }
+
   function renderPremium() {
     const u = state.user
     const sub = subInfo(u)
@@ -481,8 +503,10 @@
         <p>${!u ? 'Log in to see your plan.' : sub.active ? (sub.lifetime ? 'Every feature, forever.' : `Valid until ${esc(fmt(exp))} · ${sub.days} days left`) : 'Free tools are ready to use.'}</p>
       </header>
       ${sub.active ? `<div class="perks stagger">${perks.map(([i, g, t, d]) => `<div class="perk"><div class="ico" style="${gStyle(g)}">${icon(i, 22)}</div><div><b>${t}</b><span>${d}</span></div><span class="ok">${icon('check', 22, 2.6)}</span></div>`).join('')}</div>`
-        : `<div class="perks"><div class="perk"><div class="ico" style="${gStyle('slate')}">${icon('info', 22)}</div><div><b>${u ? (DIRECT ? 'Unlock every lesson plan' : 'Purchases are not available in the app') : 'Not logged in'}</b><span>${u ? (DIRECT ? 'Go Premium with UPI, card or net banking. It unlocks on this account instantly.' : 'Everything already on your account is unlocked here automatically.') : 'Log in with the same mobile number you use on the website.'}</span></div></div></div>
-          ${u && DIRECT ? `<div class="cta-wrap" style="margin-top:14px"><button class="btn btn-primary tap" data-web="/plans">${icon('crown', 19)} Get Premium</button></div>` : ''}`}
+        : `${DIRECT ? plansHtml(u) : ''}
+          <div class="pl-h">${DIRECT ? 'Every Premium plan includes' : 'Premium includes'}</div>
+          <div class="perks">${perks.map(([i, g, t, d]) => `<div class="perk"><div class="ico" style="${gStyle(g)}">${icon(i, 22)}</div><div><b>${t}</b><span>${d}</span></div></div>`).join('')}</div>
+          ${!DIRECT && u ? `<p class="pl-note">Premium bought on your Lesson Guru account opens here automatically.</p>` : ''}`}
       <div class="cta-wrap" style="margin-top:20px">
         ${u ? `<button class="btn btn-primary tap" data-go="/dashboard">My Dashboard ${icon('arrow', 20, 2.4)}</button>` : `<button class="btn btn-primary tap" data-go="/login">${icon('login', 19)} Login</button>`}
       </div>

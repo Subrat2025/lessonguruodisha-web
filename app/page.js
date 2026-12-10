@@ -6424,6 +6424,18 @@ const PlansView = ({ go, user, refresh }) => {
   const [ambEligible, setAmbEligible] = useState(false)
   const [ambCount, setAmbCount] = useState(0)
   useEffect(() => { api('/plans').then(r => { setPlans(r.plans); setAmbEligible(!!r.ambassadorEligible); setAmbCount(r.ambassadorReferralCount || 0) }).catch(() => {}).finally(() => setPlansLoaded(true)) }, [])
+  // Deep link from the Direct app's plan cards: /plans?buy=<planId> opens checkout for that plan once
+  const autoBuyDone = useRef(false)
+  useEffect(() => {
+    if (autoBuyDone.current || !plansLoaded || !rzpReady || !user || inNativeApp()) return
+    let want = ''
+    try { want = new URLSearchParams(window.location.search).get('buy') || '' } catch (_e) { /* ignore */ }
+    const p = want && (plans || []).find(x => x.id === want)
+    if (!p) return
+    autoBuyDone.current = true
+    try { window.history.replaceState(null, '', window.location.pathname) } catch (_e) { /* ignore */ }
+    subscribe(p)
+  }, [plansLoaded, rzpReady, user, plans]) // eslint-disable-line react-hooks/exhaustive-deps
   // 🔥 LIMITED-TIME OFFER — fetch active offer once on mount so we can render
   //    the countdown banner + apply badges to any plan whose ID appears in
   //    offer.applicablePlanIds.  Refreshes every minute for accuracy at the
