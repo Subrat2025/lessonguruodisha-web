@@ -58,6 +58,10 @@ function handler(user, opts = {}) {
       { id: 'free', name: 'Free', price: 0, days: 0, enabled: true },
       { id: 'special199', name: '🎁 Special Offer', price: 199, originalPrice: 1188, days: 365, emoji: '🎁', popular: true, badge: '🎁 LIMITED TIME', tagline: 'Full Year Premium @ Just ₹199!', enabled: true, features: ['✅ Full Premium Lesson Access', '✅ Balvatika to Class 10', '✅ Learning Outcomes + Panchapadi + 5E', '✅ Worksheets · Question Banks · Assessments'] },
       { id: 'monthly', name: 'Monthly', price: 99, originalPrice: 99, days: 30, emoji: '🌱', tagline: 'Start Teaching Smarter', enabled: true, features: ['✅ Full Premium Lesson Access', '✅ All Books Access'] },
+      { id: 'quarterly', name: 'Quarterly', price: 249, originalPrice: 297, days: 90, enabled: true, features: ['✅ Full Premium Lesson Access'] },
+      { id: 'semiannual', name: 'Semi-Annual', price: 99, originalPrice: 594, days: 180, enabled: true, features: ['✅ Full Premium Lesson Access'] },
+      { id: 'yearly', name: 'Yearly', price: 499, originalPrice: 1188, days: 365, popular: true, enabled: true, features: ['✅ Full Premium Lesson Access', '✅ Balvatika to Class 10', '✅ All Books Access', '✅ All Chapters Access', '✅ All Period Lesson Plans', '✅ Learning Outcomes', '✅ Panchapadi Lesson Plans', '✅ Worksheets & Question Banks', '✅ Assessment Resources', '✅ Premium Support'] },
+      { id: 'lifetime', name: 'Lifetime', price: 2499, originalPrice: 4999, days: 36500, enabled: true, features: ['✅ Lifetime Access'] },
     ] }]
     if (path === '/document-security/lesson-plan/config') return [200, { config: { allowPdf: true, allowWord: true } }]
     if (path === '/lesson-curriculum') return [200, { eligible: true, cg: { code: 'CG-3', text: 'ଗଣିତକୁ ଦୈନନ୍ଦିନ ଜୀବନ ସହ ଯୋଡ଼ିବା' }, competency: { code: 'C-3.1', text: 'ଭଗ୍ନାଂଶ ବୁଝିବା ଓ ବ୍ୟବହାର କରିବା' }, learningOutcomes: ['M507 ଭଗ୍ନାଂଶ ପ୍ରକାଶ କରେ'] }]

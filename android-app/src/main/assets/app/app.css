@@ -536,24 +536,8 @@ svg { display: block; }
 .wf-links button { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink); }
 .wf-c { border-top: 1px solid #E2E8F0; margin-top: 14px; padding-top: 12px; display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
 
-/* ---------- Premium plans (Direct app) ---------- */
+/* ---------- My Plan (Play app) and the Direct home Premium card ---------- */
 .pl-h { margin: 22px 20px 10px; font-size: 16px; font-weight: 800; }
-.plans { display: grid; gap: 14px; padding: 0 18px; }
-.plan { position: relative; padding: 18px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); box-shadow: var(--shadow-sm); }
-.plan.pop { border: 2px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(135deg, #FF8A00, #FF2D78, #7C3AED) border-box; box-shadow: 0 18px 34px -18px rgba(124, 58, 237, .6); }
-.plan-b { position: absolute; top: -11px; left: 16px; font-style: normal; font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 99px; color: #fff; background: linear-gradient(135deg, #FF8A00, #FF2D78); }
-.plan-top { display: flex; gap: 10px; align-items: center; }
-.plan-e { font-size: 30px; }
-.plan-top b { display: block; font-size: 16.5px; font-weight: 800; }
-.plan-top small { color: var(--muted); font-size: 12px; }
-.plan-price { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 6px; }
-.plan-price b { font-size: 30px; font-weight: 800; color: var(--violet); }
-.plan-price s { color: var(--muted); font-size: 14px; }
-.plan-price small { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--ink-2); background: #F3F0FF; padding: 3px 9px; border-radius: 99px; }
-.plan ul { margin: 4px 0 14px; padding: 0; list-style: none; display: grid; gap: 6px; }
-.plan li { font-size: 13px; color: var(--ink-2); padding-left: 22px; position: relative; }
-.plan li::before { content: '✓'; position: absolute; left: 2px; color: #10B981; font-weight: 800; }
-.plan .btn { width: 100%; }
 .pl-note { margin: 10px 20px 0; font-size: 12px; color: var(--muted); text-align: center; }
 .wprem { padding: 18px; }
 .wprem-cup { position: absolute; top: 8px; right: 12px; font-size: 44px; opacity: .3; }

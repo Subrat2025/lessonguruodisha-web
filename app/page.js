@@ -6424,17 +6424,18 @@ const PlansView = ({ go, user, refresh }) => {
   const [ambEligible, setAmbEligible] = useState(false)
   const [ambCount, setAmbCount] = useState(0)
   useEffect(() => { api('/plans').then(r => { setPlans(r.plans); setAmbEligible(!!r.ambassadorEligible); setAmbCount(r.ambassadorReferralCount || 0) }).catch(() => {}).finally(() => setPlansLoaded(true)) }, [])
-  // Deep link from the Direct app's plan cards: /plans?buy=<planId> opens checkout for that plan once
+  // Deep links from the Direct app's Premium page: /plans?buy=<planId> opens Razorpay checkout and
+  // /plans?qr=<planId> the QR payment for that plan (once)
   const autoBuyDone = useRef(false)
   useEffect(() => {
-    if (autoBuyDone.current || !plansLoaded || !rzpReady || !user || inNativeApp()) return
-    let want = ''
-    try { want = new URLSearchParams(window.location.search).get('buy') || '' } catch (_e) { /* ignore */ }
-    const p = want && (plans || []).find(x => x.id === want)
-    if (!p) return
+    if (autoBuyDone.current || !plansLoaded || !user || inNativeApp()) return
+    let want = '', qr = ''
+    try { const q = new URLSearchParams(window.location.search); want = q.get('buy') || ''; qr = q.get('qr') || '' } catch (_e) { /* ignore */ }
+    const p = (want || qr) && (plans || []).find(x => x.id === (want || qr))
+    if (!p || (want && !rzpReady)) return
     autoBuyDone.current = true
     try { window.history.replaceState(null, '', window.location.pathname) } catch (_e) { /* ignore */ }
-    subscribe(p)
+    if (qr) setQrPlan(p); else subscribe(p)
   }, [plansLoaded, rzpReady, user, plans]) // eslint-disable-line react-hooks/exhaustive-deps
   // 🔥 LIMITED-TIME OFFER — fetch active offer once on mount so we can render
   //    the countdown banner + apply badges to any plan whose ID appears in
