@@ -32,7 +32,7 @@ public class LaunchTest {
         try (ActivityController<MainActivity> c = Robolectric.buildActivity(MainActivity.class).setup()) {
             MainActivity a = c.get();
             assertNotNull(a.web);
-            assertEquals(MainActivity.HUB_URL, shadowOf(a.web).getLastLoadedUrl());
+            assertEquals(MainActivity.START_URL, shadowOf(a.web).getLastLoadedUrl());
             assertTrue(a.web.getSettings().getJavaScriptEnabled());
             assertTrue(a.web.getSettings().getUserAgentString().contains("LessonGuruApp/"));
 

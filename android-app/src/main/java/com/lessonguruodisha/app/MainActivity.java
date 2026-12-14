@@ -65,6 +65,9 @@ public class MainActivity extends Activity {
     static final String BASE = "https://" + HOST;
     static final String APP_PREFIX = BASE + "/__app/";
     static final String HUB_URL = APP_PREFIX + "index.html";
+    /** The app opens the website itself (same pages and design as lessonguruodisha.in); the website
+     *  hides buying in the Play version. The built-in hub stays available at HUB_URL. */
+    static final String START_URL = BASE + "/";
 
     private static final int REQ_FILE = 41;
     private static final int REQ_STORAGE = 42;
@@ -84,6 +87,7 @@ public class MainActivity extends Activity {
     private Runnable pendingStorageAction;
     private long lastBackAt;
     private boolean onHub = true;
+    private View statusShade;
     volatile String currentUrl = HUB_URL;
 
     private int insetTop, insetBottom, insetIme;
@@ -106,7 +110,7 @@ public class MainActivity extends Activity {
         }
         if (savedInstanceState == null || web.getUrl() == null) {
             String deep = deepLink(getIntent());
-            web.loadUrl(deep != null ? deep : HUB_URL);
+            web.loadUrl(deep != null ? deep : START_URL);
         }
         offerCrashReport();
         if (Build.VERSION.SDK_INT >= 33) BackCompat.register(this, this::handleBack);
@@ -275,6 +279,11 @@ public class MainActivity extends Activity {
         progress = new TopProgressView(this);
         content.addView(progress, new FrameLayout.LayoutParams(-1, dp(3), Gravity.TOP));
 
+        statusShade = new View(this);
+        statusShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{0xFF2563EB, 0xFF4F46E5, 0xFF7E22CE}));
+        root.addView(statusShade, new FrameLayout.LayoutParams(-1, 0, Gravity.TOP));
+
         snackHost = new FrameLayout(this);
         root.addView(snackHost, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
 
@@ -307,7 +316,10 @@ public class MainActivity extends Activity {
         header.getLayoutParams().height = insetTop + dp(56);
         header.requestLayout();
         int bottom = onHub ? insetIme : Math.max(insetBottom, insetIme);
-        column.setPadding(0, 0, 0, bottom);
+        // website pages bring their own header: keep them below the status bar, which gets the site colours
+        column.setPadding(0, onHub ? 0 : insetTop, 0, bottom);
+        statusShade.getLayoutParams().height = onHub ? 0 : insetTop;
+        statusShade.requestLayout();
         snackHost.setPadding(dp(12), 0, dp(12), Math.max(insetBottom, insetIme) + dp(onHub ? 84 : 12));
         pushInsetsToPage();
     }
@@ -757,7 +769,6 @@ public class MainActivity extends Activity {
         boolean hub = url.startsWith(APP_PREFIX);
         if (hub != onHub) {
             onHub = hub;
-            header.setVisibility(hub ? View.GONE : View.VISIBLE);
             applyInsets();
         }
         if (!hub && darkStatusIcons) setDarkStatusIcons(false); // site pages sit under our gradient header
@@ -833,7 +844,7 @@ public class MainActivity extends Activity {
     }
 
     void goHub(String tab) {
-        web.loadUrl(HUB_URL + "#" + tab);
+        web.loadUrl(START_URL);
     }
 
     @Override
@@ -863,7 +874,7 @@ public class MainActivity extends Activity {
         if (web.canGoBack()) {
             web.goBack();
         } else {
-            goHub("home");
+            exitOrHint();
         }
     }
 

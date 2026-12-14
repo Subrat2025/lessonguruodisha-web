@@ -1,0 +1,26 @@
+Please make this app (lessonguruodisha.in) use my MongoDB Atlas database, so that lessonguruodisha.in,
+lessonguruodisha.com and the Android app all share ONE database (same teachers, same Premium, same data).
+
+1. In lib/mongodb.js, change the two lines that read the connection settings to:
+
+     const uri = process.env.ATLAS_MONGO_URL || process.env.MONGO_URL
+     const dbName = process.env.ATLAS_DB_NAME || process.env.DB_NAME
+
+   Do not change anything else in that file.
+
+2. Add these PRODUCTION (deployment) environment variables / secrets:
+     ATLAS_MONGO_URL = (my Atlas address — you already have it as ATLAS_MONGO_URL; use the same value)
+     ATLAS_DB_NAME   = odisha-learning-pro-edumaster_odisha
+
+3. DELETE the one-time export feature, because after this change it would copy the database onto
+   itself and erase data:
+     lib/db-transfer.js
+     app/api/admin/db-transfer/route.js
+     app/admin/db-transfer/page.js
+
+4. Do not change any other file. Do not run any database command yourself.
+
+5. Run the build, then DEPLOY TO PRODUCTION, and tell me when it is live.
+
+After the deploy, check: open https://lessonguruodisha.in/api/health and log in with an admin
+account. Tell me if anything fails.
