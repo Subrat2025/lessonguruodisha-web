@@ -144,6 +144,7 @@
       }
       rendered = true
       try { entry.cleanup = await def.render(ctx) } catch (e) { showError(ctx.body, e, run) }
+      ctx.body.classList.toggle('has-dock', !!ctx.body.querySelector('.dock')) // room above the pinned action bar (old WebViews lack :has)
       LG.hydrateIcons(el)
     }
     let rendered = false

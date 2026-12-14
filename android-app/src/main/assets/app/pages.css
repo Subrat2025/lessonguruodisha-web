@@ -291,7 +291,10 @@
 /* ---- bottom bar on every screen + All pages menu ---- */
 #pages { z-index: 45; }                                   /* the bottom bar (z 50) stays on top */
 .pg-body { padding-bottom: calc(var(--nav-h) + var(--sab) + 40px); }
-.pg .dock { bottom: calc(var(--nav-h) + var(--sab) + 14px); }
+/* action bar (Mark as taught / Print / PDF…): pinned just above the bottom menu. Not sticky: a sticky
+   bar inside the padded scroll area counted the menu's space twice and floated mid-screen on phones */
+.pg .dock { position: fixed; left: 14px; right: 14px; bottom: calc(var(--nav-h) + var(--sab) + 30px); z-index: 5; padding: 10px 0 4px; }
+.pg-body:has(.dock), .pg-body.has-dock { padding-bottom: calc(var(--nav-h) + var(--sab) + 130px); }
 .pg-menu { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px; color: #fff; }
 .pg-menu:active { background: rgba(255, 255, 255, .18); }
 .menu-scroll { overflow-y: auto; max-height: calc(86vh - 70px); margin: 0 -4px; padding: 0 4px; }

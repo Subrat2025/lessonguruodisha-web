@@ -100,6 +100,15 @@ const sheetTap = async (page, sel) => { await page.locator('.sheet ' + sel).firs
   await open(p, '/panchapadi'); await shot(p, 't01-panchapadi')
   await tap(p, '[data-ci="0"]'); await tap(p, '[data-bi="0"]'); await shot(p, 't02-panchapadi-chapters', 300)
   await tap(p, '[data-chi="0"]'); await tap(p, '[data-pid="pp1"]', 1000); await shot(p, 't03-panchapadi-view', 300)
+  // the Mark as taught / Print bar sits just above the bottom menu, also with a 3-button nav bar (--sab 48px), while scrolling
+  for (const sab of ['0px', '48px']) {
+    await p.evaluate((v) => { document.documentElement.style.setProperty('--sab', v); const b = document.querySelector('.pg.in:last-child .pg-body'); b.scrollTop = 300 }, sab)
+    await p.waitForTimeout(250)
+    const gap = await p.evaluate(() => { const d = document.querySelector('.pg.in:last-child .dock').getBoundingClientRect(); const n = document.querySelector('#nav .bar, #nav').getBoundingClientRect(); return Math.round(window.innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab')) - d.bottom) })
+    if (gap < 80 || gap > 130) errors.push(`Panchapadi action bar is not just above the bottom menu (sab ${sab}: ${gap}px from the bottom)`)
+  }
+  await p.evaluate(() => document.documentElement.style.setProperty('--sab', '0px'))
+  await shot(p, 't03b-panchapadi-actions', 200)
   await dl(p, '[data-pdf]', 'panchapadi pdf')
   await p.evaluate(() => LG.popAll())
 
