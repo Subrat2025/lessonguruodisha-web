@@ -752,3 +752,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .font-baloo { font-family: 'Baloo Bhaina 2', 'Noto Sans Oriya', system-ui, sans-serif; }
 .font-odia { font-family: 'Noto Sans Oriya', 'Noto Sans', system-ui, sans-serif; }
+
+/* Play Store app: hide prices and buying on informational pages (see app/layout.js) */
+.lg-play-app .web-only { display: none !important; }

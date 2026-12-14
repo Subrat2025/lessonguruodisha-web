@@ -257,6 +257,8 @@ export default function RootLayout({ children }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdWebsite) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdProduct) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFAQ) }} />
+        {/* Play Store app: mark the page so prices and buying (.web-only) stay hidden (Google Play Payments policy) */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var u=navigator.userAgent||'';if(/LessonGuruApp\\//.test(u)&&!/LessonGuruApp\\/[^)]*\\bdirect\\b/.test(u))document.documentElement.classList.add('lg-play-app')}catch(e){}" }} />
       </head>
       <body className={inter.className}>
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>

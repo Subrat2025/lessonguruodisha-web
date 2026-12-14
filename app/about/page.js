@@ -50,7 +50,7 @@ export default function AboutPage() {
         <h2>Why Teachers Choose Us</h2>
         <ul>
           <li>✅ Save 5+ hours of weekly lesson planning</li>
-          <li>✅ Affordable plans starting at just ₹99/month</li>
+          <li className="web-only">✅ Affordable plans starting at just ₹99/month</li>
           <li>✅ Mobile-friendly Android-style app</li>
           <li>✅ Available in Odia and English</li>
           <li>✅ Trusted by 12,500+ Odisha teachers</li>

@@ -1518,7 +1518,7 @@ const HomeView = ({ go, user }) => {
     { emoji: '📅', t: 'Instant Daily Plan', d: 'One-time setup · one-click daily', g: 'from-fuchsia-500 to-pink-700', go: 'instant-plan' },
     { emoji: '📘', t: 'ପଞ୍ଚପଦୀ New Lesson Plan', d: 'Curricular Goals & Competencies · LO Based', g: 'from-slate-700 via-indigo-700 to-teal-600', go: 'panchapadi-html', badge: 'NEW' },
     { emoji: '🏫', t: 'Multigrade Plan', d: '2–5 classes · one period', g: 'from-emerald-500 to-teal-600', go: 'multigrade' },
-    { emoji: '📚', t: 'Books Library', d: 'PDFs by chapter — view online', g: 'from-indigo-500 to-blue-700', go: 'books' },
+    { emoji: '📚', t: 'Books Library', d: 'PDFs by chapter — view online', g: 'from-indigo-500 to-blue-700', go: 'books-library' },
     { emoji: '📝', t: 'Question Bank', d: 'Chapter-wise solved Q&A', g: 'from-cyan-500 to-blue-600', go: 'qbank' },
     { emoji: '📖', t: 'Worksheets', d: 'Printable exercises', g: 'from-amber-500 to-orange-600', go: 'classes' },
     { emoji: '🎯', t: 'LO Codes', d: 'Aligned with OCF', g: 'from-pink-500 to-rose-600', go: 'lo-codes' },
@@ -1758,7 +1758,7 @@ const HomeView = ({ go, user }) => {
                 // Whitelist of authenticated deep-links. Anything not in
                 // this list falls back to the classes browser (kept for
                 // backwards compatibility with older tile configs).
-                const AUTHED_DEEPLINKS = ['lo-codes', 'daily-plan', 'instant-plan', 'multigrade', 'qbank', 'books', 'assessments', 'question-papers', 'shortlessonplans', 'resource-library', 'panchapadi-html']
+                const AUTHED_DEEPLINKS = ['lo-codes', 'daily-plan', 'instant-plan', 'multigrade', 'qbank', 'books-library', 'assessments', 'question-papers', 'shortlessonplans', 'resource-library', 'panchapadi-html']
                 const target = AUTHED_DEEPLINKS.includes(f.go) ? (user ? f.go : 'login') : (user ? 'classes' : 'login')
                 go(target)
               }}>
@@ -25090,7 +25090,7 @@ const App = () => {
   // Pure SPA behaviour — no extra round-trip, full preview/production compatibility.
   const VIEW_TO_PATH = useMemo(() => ({
     home: '/',                   login: '/login',                register: '/register',
-    'forgot-password': '/forgot-password',                       'change-password': '/account/change-password',
+    forgot: '/forgot-password',                       'change-password': '/account/change-password',
     dashboard: '/dashboard',     admin: '/admin',                plans: '/plans',
     classes: '/lessons',         books: '/books',                chapters: '/chapters',
     lessons: '/lesson-list',     'lesson-view': '/lesson',
@@ -25102,7 +25102,7 @@ const App = () => {
     assessments: '/assessments',
     'question-papers': '/question-papers',
     books: '/books',
-    favorites: '/favorites',     history: '/history',
+    'books-library': '/books-library',
     'ai-wallet': '/ai-wallet',
     'resource-library': '/resources',
     'panchapadi-html': '/panchapadi',
@@ -25114,6 +25114,8 @@ const App = () => {
   const PATH_TO_VIEW = useMemo(() => {
     const m = {}
     Object.entries(VIEW_TO_PATH).forEach(([v, p]) => { m[p] = v })
+    // older links (app shortcuts, shared links): favourites and recent lessons live on the dashboard
+    m['/favorites'] = 'dashboard'; m['/history'] = 'dashboard'
     return m
   }, [VIEW_TO_PATH])
 
@@ -25253,7 +25255,8 @@ const App = () => {
           {view === 'change-password' && <ChangePasswordView go={go} user={user} setUser={setUserAtomic} />}
           {view === 'dashboard' && <DashboardView go={go} user={user} active={active} setContext={setContext} />}
           {view === 'classes' && <ClassesView go={go} setContext={setContext} />}
-          {view === 'books' && <BooksView go={go} context={context} setContext={setContext} />}
+          {/* /books without a chosen class (deep link, app tile) shows the Books Library instead of an empty step */}
+          {view === 'books' && (context?.class ? <BooksView go={go} context={context} setContext={setContext} /> : <BooksLibraryView go={go} user={user} />)}
           {view === 'chapters' && <ChaptersView go={go} context={context} setContext={setContext} />}
           {view === 'lessons' && <LessonsListView go={go} context={context} setContext={setContext} />}
           {view === 'lesson-view' && <LessonView go={go} user={user} context={context} setContext={setContext} refresh={refresh} />}
@@ -25277,7 +25280,7 @@ const App = () => {
           {view === 'shortlessonplans' && <ShortLessonPlansView user={user} onBack={() => go('home')} />}
           {view === 'question-papers' && <QuestionPapersView go={go} user={user} />}
           {view === 'worksheet-library' && <WorksheetLibraryView go={go} user={user} />}
-          {view === 'books' && <BooksLibraryView go={go} user={user} />}
+          {view === 'books-library' && <BooksLibraryView go={go} user={user} />}
           {view === 'admin' && <AdminView go={go} user={user} />}
           {view === 'ai-wallet' && <AICreditWalletView user={user} onBack={() => go('dashboard')} />}
           {view === 'admin-ai-credits' && <AdminAICreditManagement onBack={() => go('admin')} />}

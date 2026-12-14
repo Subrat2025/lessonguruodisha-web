@@ -300,7 +300,7 @@
       ['📅', 'Instant Daily Plan', 'One-time setup · one-click daily', 'linear-gradient(135deg,#D946EF,#BE185D)', '/instant-plan'],
       ['📘', 'ପଞ୍ଚପଦୀ New Lesson Plan', 'Curricular Goals & Competencies · LO Based', 'linear-gradient(135deg,#334155,#4338CA 55%,#0D9488)', '/panchapadi', 'NEW'],
       ['🏫', 'Multigrade Plan', '2–5 classes · one period', 'linear-gradient(135deg,#10B981,#0D9488)', '/multigrade'],
-      ['📚', 'Books Library', 'PDFs by chapter — view online', 'linear-gradient(135deg,#6366F1,#1D4ED8)', '/books'],
+      ['📚', 'Books Library', 'PDFs by chapter — view online', 'linear-gradient(135deg,#6366F1,#1D4ED8)', '/books-library'],
       ['📝', 'Question Bank', 'Chapter-wise solved Q&A', 'linear-gradient(135deg,#06B6D4,#2563EB)', '/qbank'],
       ['📖', 'Worksheets', 'Printable exercises', 'linear-gradient(135deg,#F59E0B,#EA580C)', '/lessons'],
       ['🎯', 'LO Codes', 'Aligned with OCF', 'linear-gradient(135deg,#EC4899,#E11D48)', '/learning-outcomes'],

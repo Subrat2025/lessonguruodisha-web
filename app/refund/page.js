@@ -71,7 +71,7 @@ export default function RefundPage() {
         <p>Before initiating a payment dispute or chargeback with your bank/card, please contact us first. We aim to resolve all genuine issues amicably. Unjustified chargebacks may result in account termination.</p>
 
         <h2>7. Lifetime Plan Special Notes</h2>
-        <p>The Lifetime plan (₹1499) is a one-time payment valid for 99 years. Refund window for Lifetime plans is 7 days with the same conditions above.</p>
+        <p>The Lifetime plan<span className="web-only"> (₹1499)</span> is a one-time payment valid for 99 years. Refund window for Lifetime plans is 7 days with the same conditions above.</p>
 
         <h2>8. Contact for Refunds</h2>
         <ul>

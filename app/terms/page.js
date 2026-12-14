@@ -36,7 +36,7 @@ export default function TermsPage() {
 
         <h2>4. Subscription & Payment</h2>
         <ul>
-          <li>Plans available: Monthly (₹99), Quarterly (₹249), Yearly (₹499), Lifetime (₹1499).</li>
+          <li className="web-only">Plans available: Monthly (₹99), Quarterly (₹249), Yearly (₹499), Lifetime (₹1499).</li>
           <li>Payments are processed securely via <strong>Razorpay</strong>.</li>
           <li>Subscription activates instantly upon successful payment.</li>
           <li>Subscriptions do not auto-renew — you must manually renew.</li>
