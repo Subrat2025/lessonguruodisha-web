@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useCallback, useRef, useMemo, Fragment } from 'react'
 import { inNativeApp } from '@/lib/in-app'
+import PlayPlansView, { playBillingApp } from '@/components/premium/PlayPlansView'
 import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
@@ -3082,6 +3083,8 @@ const AnnualPlanBrowser = ({ initialClassNo = 1, onClose }) => {
 // Shown inside the Android app instead of the Plans / checkout page: plan status only, nothing to
 // buy (Google Play Payments policy — see lib/in-app.js).
 const AppPlanView = ({ go, user, active }) => {
+  // Play Store app with Google Play Billing: real plans, paid through Google Play
+  if (playBillingApp()) return <PlayPlansView api={api} user={user} active={active} go={go} />
   const sub = user?.subscription || {}
   const expiry = sub.expiryDate ? new Date(sub.expiryDate) : null
   const lifetime = sub.plan === 'lifetime' || (expiry && expiry.getTime() - Date.now() > 3650 * 864e5)
@@ -3189,11 +3192,11 @@ const DashboardView = ({ go, user, active, setContext }) => {
                 <div className="text-right"><span className="opacity-80">Expires:</span> <span className="font-bold">{fmt(expiry)}</span></div>
               </div>
             )}
-            {!active && !inNativeApp() && <Button size="sm" onClick={() => go('plans')} className="mt-3 w-full bg-white text-blue-700 hover:bg-blue-50 rounded-xl font-bold"><Sparkles className="w-3.5 h-3.5 mr-1" /> Upgrade to Premium</Button>}
-            {active && !isLifetime && daysRemaining <= 15 && !inNativeApp() && (
+            {!active && (!inNativeApp() || playBillingApp()) && <Button size="sm" onClick={() => go('plans')} className="mt-3 w-full bg-white text-blue-700 hover:bg-blue-50 rounded-xl font-bold"><Sparkles className="w-3.5 h-3.5 mr-1" /> Upgrade to Premium</Button>}
+            {active && !isLifetime && daysRemaining <= 15 && (!inNativeApp() || playBillingApp()) && (
               <Button size="sm" onClick={() => go('plans')} className="mt-3 w-full bg-white text-orange-700 hover:bg-orange-50 rounded-xl font-bold"><RefreshCw className="w-3.5 h-3.5 mr-1" /> Renew Now · {daysRemaining}d left</Button>
             )}
-            {active && !isLifetime && daysRemaining > 15 && !inNativeApp() && (
+            {active && !isLifetime && daysRemaining > 15 && (!inNativeApp() || playBillingApp()) && (
               <Button size="sm" variant="ghost" onClick={() => go('plans')} className="mt-3 w-full bg-white/10 text-white hover:bg-white/20 rounded-xl font-bold"><Crown className="w-3.5 h-3.5 mr-1" /> Upgrade Plan</Button>
             )}
           </Card>

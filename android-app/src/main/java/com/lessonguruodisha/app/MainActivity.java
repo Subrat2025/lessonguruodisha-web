@@ -77,6 +77,12 @@ public class MainActivity extends Activity {
     private static final int C_DEEP = 0xFF4C1D95;
 
     WebView web;
+    private PlayBilling billing;
+
+    PlayBilling billing() {
+        if (billing == null) billing = new PlayBilling(this);
+        return billing;
+    }
     private LinearLayout column;
     private LinearLayout header;
     private TextView titleView;

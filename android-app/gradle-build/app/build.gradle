@@ -1,0 +1,63 @@
+// Gradle build (needed for Google Play Billing). The app code, web assets and icons
+// stay where they were in android-app/; version numbers come from build-tools/build.py.
+plugins { id 'com.android.application' }
+
+def ROOT = file('../..')
+def pyBuild = new File(ROOT, 'build-tools/build.py').text
+def vCode = (pyBuild =~ /VERSION_CODE = (\d+)/)[0][1] as int
+def vName = (pyBuild =~ /VERSION_NAME = '([^']+)'/)[0][1]
+def ksProps = new Properties()
+def ksFile = new File(ROOT, 'keystore/keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+
+android {
+    namespace 'com.lessonguruodisha.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.lessonguruodisha.app'
+        minSdk 24
+        targetSdk 36
+        versionCode vCode
+        versionName vName
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        upload {
+            storeFile new File(ROOT, 'keystore/lessonguru-upload.p12')
+            storeType 'PKCS12'
+            storePassword ksProps['storePassword']
+            keyAlias ksProps['keyAlias']
+            keyPassword ksProps['keyPassword']
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.upload
+        }
+    }
+    flavorDimensions 'store'
+    productFlavors {
+        play { dimension 'store' }
+        direct { dimension 'store'; applicationIdSuffix '.direct' }
+    }
+    sourceSets {
+        main {
+            java.srcDirs = [new File(ROOT, 'src/main/java')]
+            assets.srcDirs = [new File(ROOT, 'src/main/assets')]
+            res.srcDirs = ['src/main/res', new File(ROOT, 'res')]
+        }
+        play.java.srcDirs = [new File(ROOT, 'flavors/play/java')]
+        direct.java.srcDirs = [new File(ROOT, 'flavors/direct/java')]
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+    packaging { resources { excludes += ['META-INF/*.version', 'META-INF/*.kotlin_module'] } }
+}
+
+dependencies {
+    playImplementation 'com.android.billingclient:billing:8.3.0'
+}

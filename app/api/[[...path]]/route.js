@@ -38,6 +38,7 @@ import {
 import { CLASS_9_CODES, CLASS_10_CODES } from '@/lib/class910LoCodes'
 import { parseQaHtml, extractBodyHtml } from '@/lib/qaParser.js'
 import { parseQBankHtml, groupForPreview } from '@/lib/qbankParser.js'
+import { getProductPurchase, playAccountTag, playBillingConfigured, PLAY_PACKAGE } from '@/lib/google-play.js'
 import { sendWhatsApp, buildAutoReply } from '@/lib/ultramsg.js'
 import * as msgQueue from '@/lib/message-queue.js'
 import * as assessments from '@/lib/assessment.js'
@@ -9844,6 +9845,83 @@ async function handler(request, { params }) {
       }).catch(() => {})
       return json({ ok: true, scheduled: true, activatesAt, quote })
     }
+    // ===== GOOGLE PLAY BILLING (Play Store app) =====
+    // The Play app sells each plan as a one-time product whose ID is the plan id.
+    // GET  /play/config  -> is it set up + the account tag the app attaches to a purchase
+    // POST /play/verify  -> { productId, purchaseToken }: check with Google, then turn Premium on
+    if (path === '/play/config' && method === 'GET') {
+      return json({ configured: playBillingConfigured(), accountTag: me ? playAccountTag(me.id) : null })
+    }
+    if (path === '/play/verify' && method === 'POST') {
+      if (!me) return json({ error: 'Login required' }, { status: 401 })
+      if (!playBillingConfigured()) return json({ error: 'Google Play payments are not set up yet. Please contact support.' }, { status: 503 })
+      const productId = String(body?.productId || '').trim()
+      const purchaseToken = String(body?.purchaseToken || '').trim()
+      if (!/^[a-z0-9_.]{1,100}$/.test(productId) || purchaseToken.length < 10 || purchaseToken.length > 4096) {
+        return json({ error: 'Missing purchase details' }, { status: 400 })
+      }
+      // Same token seen before? Never apply a plan twice.
+      const existing = await d.collection('payments').findOne({ playPurchaseToken: purchaseToken })
+      if (existing) {
+        if (existing.userId !== me.id) return json({ error: 'This purchase belongs to another account' }, { status: 409 })
+        if (existing.status === 'success') {
+          const u = await d.collection('users').findOne({ id: me.id })
+          return json({ ok: true, alreadyActivated: true, consume: true, user: stripUser(u), expiryDate: existing.expiryDate })
+        }
+      }
+      let purchase
+      try {
+        purchase = await getProductPurchase(productId, purchaseToken)
+      } catch (e) {
+        console.warn('[play] verify failed:', e?.message)
+        return json({ error: 'Could not confirm the purchase with Google Play. Please try again.' }, { status: e?.status === 404 || e?.status === 400 ? 400 : 502 })
+      }
+      if (purchase.purchaseState === 2) return json({ error: 'Payment is pending. Premium turns on when Google Play confirms it.', pending: true }, { status: 202 })
+      if (purchase.purchaseState !== 0) return json({ error: 'This purchase was cancelled.' }, { status: 400 })
+      if (purchase.obfuscatedExternalAccountId && purchase.obfuscatedExternalAccountId !== playAccountTag(me.id)) {
+        return json({ error: 'This purchase belongs to another account' }, { status: 409 })
+      }
+      const plans = await getActivePlans(d)
+      const plan = plans.find(p => p.id === productId && !p.ambassadorOnly && Number(p.price) > 0)
+      if (!plan) return json({ error: 'Plan not found' }, { status: 400 })
+      let payment = existing
+      if (!payment) {
+        payment = {
+          id: uuidv4(),
+          userId: me.id,
+          plan: plan.id,
+          planName: plan.name,
+          amount: Number(plan.price) || 0, // website price for reports; Google's real charge is in Play Console
+          currency: 'INR',
+          method: 'google_play',
+          gateway: 'google_play',
+          playPurchaseToken: purchaseToken,
+          playOrderId: purchase.orderId || null,
+          playPackage: PLAY_PACKAGE,
+          status: 'pending',
+          createdAt: new Date(),
+        }
+        try {
+          await d.collection('payments').insertOne(payment)
+        } catch (e) {
+          // a parallel request inserted it first
+          payment = await d.collection('payments').findOne({ playPurchaseToken: purchaseToken })
+          if (!payment || payment.userId !== me.id) return json({ error: 'Please try again' }, { status: 409 })
+        }
+      }
+      const result = await activateSubscription(d, { payment, plan, source: 'google_play', extra: { paymentExtras: { playOrderId: purchase.orderId || null } } })
+      if (result.error) return json({ error: 'Activation failed — admin notified.', code: result.error }, { status: 500 })
+      const updated = await d.collection('users').findOne({ id: me.id })
+      try {
+        if (!result.alreadyActivated && updated?.referredBy) {
+          const { evaluateAndApplyRewards } = await import('@/lib/referral-engine.js')
+          await evaluateAndApplyRewards(d, updated.referredBy)
+        }
+      } catch (e) { console.warn('[referral] reward eval failed:', e?.message) }
+      // consume: the app marks the purchase used on Google's side so the plan can be bought again later
+      return json({ ok: true, consume: true, user: stripUser(updated), isRenewal: result.isRenewal, expiryDate: result.expiryDate, alreadyActivated: !!result.alreadyActivated })
+    }
+
     if (path === '/razorpay/verify' && method === 'POST') {
       if (!me) return json({ error: 'Login required' }, { status: 401 })
       // 🛠 Reset any stuck 'activating' locks (>10 min) before we try to
@@ -12021,6 +12099,7 @@ async function handler(request, { params }) {
         d.collection('lessons').createIndex({ id: 1 }).catch(() => {}),
         d.collection('books').createIndex({ id: 1 }).catch(() => {}),
         d.collection('payments').createIndex({ status: 1 }).catch(() => {}),
+        d.collection('payments').createIndex({ playPurchaseToken: 1 }, { unique: true, sparse: true }).catch(() => {}),
         d.collection('users').createIndex({ 'subscription.status': 1, 'subscription.expiryDate': 1 }).catch(() => {}),
       ]).catch(() => {})
       // Per-query timeout helper — if a query takes >ms, resolve with a fallback so a

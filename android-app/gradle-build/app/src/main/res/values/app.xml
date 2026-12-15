@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#FF6D28D9</color>
+    <color name="brand_accent">#FFFF2D78</color>
+    <color name="splash_bg">#FF4C1D95</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorPrimary">@color/brand_primary</item>
+        <item name="android:colorPrimaryDark">@color/splash_bg</item>
+        <item name="android:colorAccent">@color/brand_accent</item>
+    </style>
+</resources>

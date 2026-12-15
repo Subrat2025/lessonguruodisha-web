@@ -97,6 +97,32 @@ final class Bridge {
         if (trusted()) a.showPurchaseNotice();
     }
 
+    // ---- Google Play Billing (Play Store version only; the Direct version answers false) ----
+    @JavascriptInterface
+    public boolean billingAvailable() {
+        return PlayBilling.AVAILABLE && trusted();
+    }
+
+    @JavascriptInterface
+    public void billingProducts(String idsJson) {
+        if (trusted()) a.billing().products(idsJson);
+    }
+
+    @JavascriptInterface
+    public void billingBuy(String productId, String accountTag) {
+        if (trusted()) a.billing().buy(productId, accountTag);
+    }
+
+    @JavascriptInterface
+    public void billingRestore() {
+        if (trusted()) a.billing().restore();
+    }
+
+    @JavascriptInterface
+    public void billingConsume(String token) {
+        if (trusted()) a.billing().consume(token);
+    }
+
     @JavascriptInterface
     public boolean isOnline() {
         return a.isOnline();

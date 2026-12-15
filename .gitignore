@@ -33,3 +33,7 @@ backend_test_focused_output.txt
 
 .DS_Store
 *.log
+android-app/gradle-build/.gradle/
+android-app/gradle-build/app/build/
+android-app/gradle-build/build/
+android-app/gradle-build/local.properties
