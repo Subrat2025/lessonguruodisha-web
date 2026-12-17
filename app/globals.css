@@ -755,3 +755,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* Play Store app: hide prices and buying on informational pages (see app/layout.js) */
 .lg-play-app .web-only { display: none !important; }
+
+/* Bottom safe area: the Android app already pads for the system bar, so the page must not add it again */
+:root { --lg-sab: env(safe-area-inset-bottom, 0px); --lg-nav-h: 62px; }
+html.lg-app { --lg-sab: 0px; }

@@ -130,10 +130,11 @@ export default function ReferralPopupV2Mount({ user, view }) {
         <button
           onClick={() => data && setOpen(true)}
           style={{
-            position: 'fixed', right: 14, bottom: 84, zIndex: 60, border: 0, cursor: 'pointer',
-            borderRadius: 999, padding: '11px 16px', fontWeight: 800, fontSize: 13, color: '#fff',
-            background: 'linear-gradient(90deg,#7C3AED,#EC4899)', boxShadow: '0 8px 20px rgba(124,58,237,.45)',
-            display: 'flex', alignItems: 'center', gap: 7,
+            // left side, above the bottom nav (WhatsApp sits on the right)
+            position: 'fixed', left: 14, bottom: 'calc(var(--lg-nav-h, 62px) + var(--lg-sab, 0px) + 12px)', zIndex: 40,
+            border: 0, cursor: 'pointer', borderRadius: 999, padding: '9px 14px', fontWeight: 700, fontSize: 12.5,
+            color: '#fff', background: 'linear-gradient(90deg,#7C3AED,#EC4899)', boxShadow: '0 6px 16px rgba(124,58,237,.35)',
+            display: 'flex', alignItems: 'center', gap: 6,
           }}
         >✨ Share &amp; Earn</button>
       )}

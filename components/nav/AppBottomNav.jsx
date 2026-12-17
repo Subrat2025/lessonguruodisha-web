@@ -25,69 +25,43 @@ const isActive = (id, view) =>
   (id === 'profile' && ['admin', 'change-password', 'dashboard'].includes(view))
 
 export default function AppBottomNav({ view, go }) {
-  // In the Android app nothing is sold, so the centre button is a plain "My Plan" status page
+  // In the Android app the centre item is "My Plan" (status / Google Play plans)
   const [inApp, setInApp] = useState(false)
   useEffect(() => { setInApp(inNativeApp()) }, [])
+  // Clean flat bar (white, line icons, soft pill on the active item). Height is
+  // --lg-nav-h; floating buttons sit above it using the same variable.
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50">
+    <nav className="fixed bottom-0 left-0 right-0 z-50" aria-label="Main">
       <div
-        className="max-w-[440px] mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-t border-black/5 dark:border-white/10 shadow-[0_-8px_30px_rgba(0,0,0,0.06)]"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className="max-w-[440px] mx-auto bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-white/10"
+        style={{ paddingBottom: 'var(--lg-sab)', boxShadow: '0 -2px 12px rgba(15,23,42,.05)' }}
       >
-        <div className="grid grid-cols-5 items-end px-1 pt-1.5 pb-1">
+        <div className="grid grid-cols-5 px-1" style={{ height: 'var(--lg-nav-h)' }}>
           {ITEMS.map((it) => {
             const active = isActive(it.id, view)
             const { Icon } = it
-
-            // Centre Premium — raised gold button with PRO badge.
-            if (it.center) {
-              return (
-                <button
-                  key={it.id}
-                  onClick={() => go(it.id)}
-                  className="relative flex flex-col items-center justify-end -mt-5 focus:outline-none"
-                  aria-label={inApp ? 'My Plan' : 'Premium'}
-                >
-                  {!inApp && <span className="absolute -top-4 right-5 z-10 px-1.5 py-[1px] rounded-full bg-rose-500 text-white text-[8px] font-extrabold shadow">PRO</span>}
-                  <span
-                    className="grid place-items-center w-14 h-14 rounded-full text-white shadow-lg ring-4 ring-white dark:ring-slate-900 transition-transform active:scale-95"
-                    style={{ background: 'radial-gradient(circle at 30% 25%, #FDE047, #F59E0B 70%)', boxShadow: '0 10px 22px rgba(245,158,11,.5)' }}
-                  >
-                    <Crown className="w-6 h-6" strokeWidth={2.5} fill="rgba(255,255,255,.35)" />
-                  </span>
-                  <span className="mt-1 text-[10px] font-extrabold" style={{ color: it.color }}>{inApp ? 'My Plan' : it.label}</span>
-                </button>
-              )
-            }
-
+            const label = it.center && inApp ? 'My Plan' : it.label
+            const color = active ? it.color : (it.center ? '#D97706' : '#64748B')
             return (
               <button
                 key={it.id}
                 onClick={() => go(it.id)}
-                className="flex flex-col items-center justify-center py-1.5 gap-1 focus:outline-none"
-                aria-label={it.label}
+                className="relative flex flex-col items-center justify-center gap-0.5 focus:outline-none active:scale-95 transition-transform"
+                aria-label={label}
+                aria-current={active ? 'page' : undefined}
               >
                 <span
-                  className="grid place-items-center w-10 h-10 rounded-2xl transition-all"
-                  style={{
-                    background: active ? it.color : it.tile,
-                    transform: active ? 'translateY(-2px) scale(1.06)' : 'none',
-                    boxShadow: active ? `0 6px 14px ${it.color}55` : 'none',
-                  }}
+                  className="grid place-items-center h-8 w-14 rounded-full transition-colors"
+                  style={{ background: active ? (it.tile || '#FEF3C7') : 'transparent' }}
                 >
-                  <Icon className="w-5 h-5" strokeWidth={active ? 2.6 : 2.2} style={{ color: active ? '#fff' : it.color }} />
+                  <Icon className="w-[22px] h-[22px]" strokeWidth={active ? 2.4 : 1.9} style={{ color }} />
                 </span>
-                <span
-                  className="text-[10px] transition-all"
-                  style={{ color: it.color, fontWeight: active ? 800 : 600 }}
-                >
-                  {it.label}
-                </span>
+                <span className="text-[11px] leading-none" style={{ color, fontWeight: active ? 700 : 500 }}>{label}</span>
               </button>
             )
           })}
         </div>
       </div>
-    </div>
+    </nav>
   )
 }
