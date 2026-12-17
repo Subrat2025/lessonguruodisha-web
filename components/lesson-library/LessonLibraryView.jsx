@@ -3,11 +3,11 @@
 // plus Class 9 & 10 which open the existing lesson plans.
 // State lives in the URL (/lesson-plans?c=&s=&ch=&p=) so the phone's back button
 // steps back one level. A period opens in a full-screen reader (shadow DOM, so the
-// lesson's own CSS stays inside) that can be printed / saved as PDF.
+// lesson's own CSS stays inside).
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Lock, Printer, Loader2, Sparkles, Clock, BookOpen, Crown } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Lock, Loader2, Sparkles, Clock, BookOpen, Crown } from 'lucide-react'
 
 const PATH = '/lesson-plans'
 let INDEX_CACHE = null
@@ -322,17 +322,34 @@ function Reader({ chapter, n, user, premium, look, onBack, onGo, onLogin, onPlan
     const css = [...doc.querySelectorAll('style')].map((s) => s.textContent).join('\n')
       .replace(/@font-face\s*{[^}]*}/g, '').replace(/:root\s*{/g, ':host{').replace(/(^|})\s*body\s*{/g, '$1 .lg-body{')
     const main = doc.querySelector('main')
-    root.innerHTML = `<style>${css}\n:host{display:block}.lg-body{background:#fff}</style><div class="lg-body"><main class="container">${main ? main.innerHTML : ''}</main></div>`
+    // no blank school / teacher / date line; CG, Competency and LO show only their
+    // codes until the arrow is tapped
+    if (main) main.querySelectorAll('.diary-fill').forEach((el) => el.remove())
+    const extra = `
+.diary-fill{display:none!important}
+.align-cg,.align-c,.align-lo{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.align-cg ul.lg-official,.align-c ul.lg-official,.align-lo ul.lg-official{display:none}
+.align-cg.lg-open ul.lg-official,.align-c.lg-open ul.lg-official,.align-lo.lg-open ul.lg-official{display:block}
+.lg-arrow{float:right;display:inline-grid;place-items:center;width:28px;height:28px;margin:-2px -4px 0 6px;border-radius:50%;background:rgba(15,23,42,.06);transition:transform .2s}
+.lg-arrow svg{width:16px;height:16px;stroke:#334155}
+.lg-open .lg-arrow{transform:rotate(180deg)}`
+    root.innerHTML = `<style>${css}\n:host{display:block}.lg-body{background:#fff}${extra}</style><div class="lg-body"><main class="container">${main ? main.innerHTML : ''}</main></div>`
+    root.querySelectorAll('.align-cg,.align-c,.align-lo').forEach((card) => {
+      if (!card.querySelector('ul.lg-official')) return
+      const a = document.createElement('span')
+      a.className = 'lg-arrow'
+      a.setAttribute('role', 'button')
+      a.setAttribute('aria-label', 'Show details')
+      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+      card.insertBefore(a, card.firstChild)
+      card.addEventListener('click', () => {
+        const open = card.classList.toggle('lg-open')
+        a.setAttribute('aria-label', open ? 'Hide details' : 'Show details')
+      })
+    })
     host.closest('#lg-reader')?.scrollTo({ top: 0 })
   }, [state.html])
 
-  const print = () => {
-    const title = `${chapter.title} – ପିରିଅଡ୍ ${n}`
-    try {
-      if (window.LGApp && typeof window.LGApp.print === 'function') { window.LGApp.print(title); return }
-    } catch {}
-    window.print()
-  }
 
   const node = (
     <div id="lg-reader" className="fixed inset-0 z-[70] overflow-y-auto bg-[#F6F7FB]" style={{ fontFamily: '"Noto Sans Oriya","Noto Sans Devanagari",Inter,sans-serif' }}>
@@ -342,7 +359,6 @@ function Reader({ chapter, n, user, premium, look, onBack, onGo, onLogin, onPlan
           <div className="text-[11px] text-white/85 truncate">{chapter.title}</div>
           <div className="text-[15px] font-extrabold">ପିରିଅଡ୍ {OD(n)} / {OD(total)}</div>
         </div>
-        {state.html && <button onClick={print} className="flex items-center gap-1.5 px-3 h-9 rounded-full bg-white text-slate-800 text-[12.5px] font-bold shadow"><Printer className="w-4 h-4" /> Print / PDF</button>}
       </div>
 
       <div className="lg-reader-body pb-24">
@@ -352,7 +368,7 @@ function Reader({ chapter, n, user, premium, look, onBack, onGo, onLogin, onPlan
             <div className="mx-auto grid place-items-center w-16 h-16 rounded-2xl bg-white/20 text-3xl">{state.locked === 'login' ? '🔐' : '👑'}</div>
             <h2 className="mt-3 text-[19px] font-extrabold">{state.locked === 'login' ? 'Login କରନ୍ତୁ' : 'Premium ପାଠ ଯୋଜନା'}</h2>
             <p className="mt-1.5 text-[13px] text-white/90 leading-relaxed">
-              {state.locked === 'login' ? 'ପାଠ ଯୋଜନା ଦେଖିବା ପାଇଁ ଆପଣଙ୍କ Lesson Guru account ରେ login କରନ୍ତୁ।' : 'ପ୍ରତ୍ୟେକ ଅଧ୍ୟାୟର ପିରିଅଡ୍ ୧ ମାଗଣା। ସବୁ ପିରିଅଡ୍, CG · Competency · LO ଓ Print ପାଇଁ Premium ନିଅନ୍ତୁ।'}
+              {state.locked === 'login' ? 'ପାଠ ଯୋଜନା ଦେଖିବା ପାଇଁ ଆପଣଙ୍କ Lesson Guru account ରେ login କରନ୍ତୁ।' : 'ପ୍ରତ୍ୟେକ ଅଧ୍ୟାୟର ପିରିଅଡ୍ ୧ ମାଗଣା। ସବୁ ପିରିଅଡ୍, CG · Competency · LO ପାଇଁ Premium ନିଅନ୍ତୁ।'}
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <button onClick={state.locked === 'login' ? onLogin : onPlans} className="h-11 rounded-2xl bg-white text-indigo-700 font-extrabold flex items-center justify-center gap-2">
