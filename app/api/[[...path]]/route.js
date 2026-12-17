@@ -24021,6 +24021,46 @@ async function handler(request, { params }) {
     // GET /api/short-lesson-plans/:id
     //   Returns the raw HTML of a single lesson for iframe rendering.
     //   Requires an active subscription (or admin role).
+    // ── Lesson Plans library (Balvatika – Class 8, period-wise) ──────────
+    // Browsing is open; period 1 of each chapter is a free sample for any
+    // logged-in teacher; every other period needs Premium (admins: all).
+    if (path === '/lesson-library' && method === 'GET') {
+      const { libraryIndex } = await import('@/lib/lesson-library.js')
+      return json({ classes: libraryIndex().classes }, { headers: { 'Cache-Control': 'public, max-age=600' } })
+    }
+    if (path.match(/^\/lesson-library\/ch\/[a-f0-9]{12}$/) && method === 'GET') {
+      const { loadChapter, findChapter } = await import('@/lib/lesson-library.js')
+      const id = path.split('/')[3]
+      const doc = loadChapter(id)
+      if (!doc) return json({ error: 'Not found' }, { status: 404 })
+      const { cls, subject } = findChapter(id)
+      return json({
+        id, title: doc.title, className: cls.name, classLabel: cls.label, classId: cls.id,
+        subject: subject.name, subjectId: subject.id, subjectKind: subject.kind,
+        periods: doc.periods.map((p) => ({ n: p.n, topic: p.topic, mins: p.mins, lo: p.lo })),
+        freePeriods: [1],
+      })
+    }
+    {
+      const m = path.match(/^\/lesson-library\/ch\/([a-f0-9]{12})\/(p\/(\d+)|all)$/)
+      if (m && method === 'GET') {
+        const { loadChapter, periodPage } = await import('@/lib/lesson-library.js')
+        const doc = loadChapter(m[1])
+        const text = (msg, status) => new NextResponse(msg, { status, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } })
+        if (!doc) return text('Not found', 404)
+        if (!me) return text('Login required', 401)
+        const n = m[3] ? parseInt(m[3], 10) : null
+        const premium = me.role === 'admin' || isActive(me)
+        if (!premium && n !== 1) return text('Premium subscription required.', 402)
+        const periods = n ? doc.periods.filter((p) => p.n === n) : doc.periods
+        if (!periods.length) return text('Not found', 404)
+        return new Response(periodPage(doc, periods, { title: doc.title + (n ? ' – ' + n : '') }), {
+          status: 200,
+          headers: { ...CORS, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, max-age=600', 'X-Content-Type-Options': 'nosniff' },
+        })
+      }
+    }
+
     if (path.match(/^\/short-lesson-plans\/[^/]+$/) && method === 'GET') {
       const id = path.split('/')[2]
       if (!me) return new NextResponse('Login required', { status: 401, headers: { ...CORS, 'Content-Type': 'text/plain' } })

@@ -759,3 +759,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Bottom safe area: the Android app already pads for the system bar, so the page must not add it again */
 :root { --lg-sab: env(safe-area-inset-bottom, 0px); --lg-nav-h: 62px; }
 html.lg-app { --lg-sab: 0px; }
+
+/* Lesson Plans reader: printing shows only the open period */
+@media print {
+  html.lg-reader-open body > *:not(#lg-reader) { display: none !important; }
+  html.lg-reader-open #lg-reader { position: static !important; overflow: visible !important; background: #fff !important; }
+  html.lg-reader-open #lg-reader .lg-reader-bar { display: none !important; }
+  html.lg-reader-open #lg-reader .lg-reader-body { padding: 0 !important; }
+}

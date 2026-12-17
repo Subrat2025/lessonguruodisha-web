@@ -136,6 +136,7 @@ const ResourceLibraryView           = _dyn(() => import('@/components/ResourceLi
 const AdminResourceManager          = _dyn(() => import('@/components/AdminResourceManager'), 'Resource Manager')
 const AdminLandingPageEditor        = _dyn(() => import('@/components/AdminLandingPageEditor'), 'Landing Page Editor')
 const ShortLessonPlansView          = _dyn(() => import('@/components/ShortLessonPlansView'), 'Short Lesson Plans')
+const LessonLibraryView             = _dyn(() => import('@/components/lesson-library/LessonLibraryView'), 'Lesson Plans')
 const PremiumPlansPage              = _dyn(() => import('@/components/premium/PremiumPlansPage'), 'Premium Plans')
 const AjiraPathyaJojanaView         = _dyn(() => import('@/components/AjiraPathyaJojanaView'), 'Ajira Pathya Jojana')
 const ReferralDashboard             = _dyn(() => import('@/components/ReferralDashboard'), 'Referral Dashboard')
@@ -1513,7 +1514,7 @@ const HomeView = ({ go, user }) => {
     fetch('/api/settings/public').then(r => r.json()).then(s => setLoV2Tile(!!s?.loV2Tile)).catch(() => {})
   }, [])
   const features = [
-    { emoji: '📚', t: 'Lesson Plans', d: 'Balvatika to Class 10', g: 'from-blue-500 to-indigo-600' },
+    { emoji: '📚', t: 'Lesson Plans', d: 'Class → Subject → Chapter → Period', g: 'from-blue-500 to-indigo-600', go: 'lesson-library', badge: 'NEW' },
     { emoji: '⭐', t: 'Short Lesson Plans', d: 'Ready-made daily plans', g: 'from-indigo-500 to-blue-700', go: 'shortlessonplans', badge: 'NEW' },
     { emoji: '🗓️', t: 'Daily 7-Period Plan', d: 'One-click daily generator', g: 'from-sky-500 to-blue-700', go: 'daily-plan' },
     { emoji: '📅', t: 'Instant Daily Plan', d: 'One-time setup · one-click daily', g: 'from-fuchsia-500 to-pink-700', go: 'instant-plan' },
@@ -1558,7 +1559,7 @@ const HomeView = ({ go, user }) => {
           <h1 className="text-3xl sm:text-4xl font-extrabold mt-4 leading-tight">Odisha's Complete<br /><span className="text-yellow-300">Lesson Plan</span> Platform</h1>
           <p className="mt-3 text-white/90 text-sm">📚 Balvatika to Class 10 Lesson Plans at Your Fingertips</p>
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <Button onClick={() => go(user ? 'classes' : 'register')} size="lg" className="bg-white text-blue-700 hover:bg-blue-50 font-bold rounded-2xl shadow-xl">
+            <Button onClick={() => go('lesson-library')} size="lg" className="bg-white text-blue-700 hover:bg-blue-50 font-bold rounded-2xl shadow-xl">
               <Rocket className="w-4 h-4 mr-1.5" /> Start Learning
             </Button>
             {!inNativeApp() && <Button onClick={() => go('plans')} size="lg" variant="outline" className="bg-white/10 border-white/40 text-white hover:bg-white/20 backdrop-blur font-bold rounded-2xl">
@@ -1756,6 +1757,7 @@ const HomeView = ({ go, user }) => {
                   if (f.rtype) localStorage.setItem('academicResourceInitialType', f.rtype)
                   else localStorage.removeItem('academicResourceInitialType')
                 } catch (_e) { /* ignore */ }
+                if (f.go === 'lesson-library') { go('lesson-library'); return }
                 // Whitelist of authenticated deep-links. Anything not in
                 // this list falls back to the classes browser (kept for
                 // backwards compatibility with older tile configs).
@@ -3128,7 +3130,7 @@ const DashboardView = ({ go, user, active, setContext }) => {
     { t: 'Daily Plan', e: '🗓️', g: 'from-sky-500 to-blue-700', go: 'daily-plan' },
     { t: 'Instant Daily', e: '📅', g: 'from-fuchsia-500 to-pink-700', go: 'instant-plan' },
     { t: 'Multigrade', e: '🏫', g: 'from-emerald-500 to-teal-600', go: 'multigrade' },
-    { t: 'Lesson Plans', e: '📚', g: 'from-blue-500 to-indigo-600', go: 'classes' },
+    { t: 'Lesson Plans', e: '📚', g: 'from-blue-500 to-indigo-600', go: 'lesson-library' },
     { t: 'Short Lesson Plans', e: '⭐', g: 'from-indigo-500 to-blue-700', go: 'shortlessonplans', badge: 'NEW' },
     { t: 'Worksheets', e: '📖', g: 'from-emerald-500 to-teal-600', go: 'classes' },
     { t: 'LO Codes', e: '🎯', g: 'from-pink-500 to-rose-600', go: 'lo-codes' },
@@ -25113,6 +25115,7 @@ const App = () => {
     'verify-mcm': '/verify-mcm',
     'app-plan': '/my-plan',
     shortlessonplans: '/short-lesson-plans',
+    'lesson-library': '/lesson-plans',
   }), [])
   const PATH_TO_VIEW = useMemo(() => {
     const m = {}
@@ -25224,7 +25227,7 @@ const App = () => {
 
   const navGo = (id) => {
     const u = userRef.current
-    if (id === 'classes') { setContext({}); go('classes') }
+    if (id === 'classes') { setContext({}); go('lesson-library') }
     else if (id === 'home') go('home')
     else if (id === 'search') go('search')
     else if (id === 'plans') go('plans')
@@ -25281,6 +25284,7 @@ const App = () => {
           {view === 'qbank' && <QuestionBankView go={go} user={user} />}
           {view === 'assessments' && <AssessmentBuilder go={go} user={user} />}
           {view === 'shortlessonplans' && <ShortLessonPlansView user={user} onBack={() => go('home')} />}
+          {view === 'lesson-library' && <LessonLibraryView user={user} go={go} setContext={setContext} />}
           {view === 'question-papers' && <QuestionPapersView go={go} user={user} />}
           {view === 'worksheet-library' && <WorksheetLibraryView go={go} user={user} />}
           {view === 'books-library' && <BooksLibraryView go={go} user={user} />}

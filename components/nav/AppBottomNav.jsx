@@ -21,7 +21,7 @@ const ITEMS = [
 
 const isActive = (id, view) =>
   view === id ||
-  (id === 'classes' && ['books', 'chapters', 'lessons', 'lesson-view'].includes(view)) ||
+  (id === 'classes' && ['books', 'chapters', 'lessons', 'lesson-view', 'lesson-library'].includes(view)) ||
   (id === 'profile' && ['admin', 'change-password', 'dashboard'].includes(view))
 
 export default function AppBottomNav({ view, go }) {
