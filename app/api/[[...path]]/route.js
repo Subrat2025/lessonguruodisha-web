@@ -39,6 +39,7 @@ import { CLASS_9_CODES, CLASS_10_CODES } from '@/lib/class910LoCodes'
 import { parseQaHtml, extractBodyHtml } from '@/lib/qaParser.js'
 import { parseQBankHtml, groupForPreview } from '@/lib/qbankParser.js'
 import { getProductPurchase, playAccountTag, playBillingConfigured, PLAY_PACKAGE } from '@/lib/google-play.js'
+import { syncPlayRefunds } from '@/lib/play-refunds.js'
 import { sendWhatsApp, buildAutoReply } from '@/lib/ultramsg.js'
 import * as msgQueue from '@/lib/message-queue.js'
 import * as assessments from '@/lib/assessment.js'
@@ -9849,6 +9850,10 @@ async function handler(request, { params }) {
     // The Play app sells each plan as a one-time product whose ID is the plan id.
     // GET  /play/config  -> is it set up + the account tag the app attaches to a purchase
     // POST /play/verify  -> { productId, purchaseToken }: check with Google, then turn Premium on
+    if (path === '/play/sync-refunds' && method === 'POST') {
+      if (me?.role !== 'admin') return json({ error: 'Admin only' }, { status: 403 })
+      try { return json({ ok: true, ...(await syncPlayRefunds(d, { force: true })) }) } catch (e) { return json({ error: e?.message || 'failed' }, { status: 502 }) }
+    }
     if (path === '/play/config' && method === 'GET') {
       return json({ configured: playBillingConfigured(), accountTag: me ? playAccountTag(me.id) : null })
     }
@@ -26418,4 +26423,21 @@ if (!globalThis.__waSchedulerInit && !backgroundJobsDisabled()) {
   setInterval(tick, 60_000)
   // Run once shortly after boot so a fresh deploy doesn't wait a full minute
   setTimeout(tick, 5_000)
+}
+
+// =============================================================================
+//  💸 Google Play refund check — every hour asks; the work itself runs at most
+//     every 6 hours (DB lock), so several server instances don't repeat it.
+// =============================================================================
+if (!globalThis.__playRefundInit && !backgroundJobsDisabled()) {
+  globalThis.__playRefundInit = true
+  const run = async () => {
+    try {
+      if (!playBillingConfigured()) return
+      const r = await syncPlayRefunds(await getDb())
+      if (r?.revoked) console.log('[play-refunds]', r)
+    } catch (e) { console.warn('[play-refunds] failed:', e?.message) }
+  }
+  setTimeout(run, 120000)
+  setInterval(run, 3600000)
 }
