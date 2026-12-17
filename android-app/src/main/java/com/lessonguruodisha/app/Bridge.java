@@ -13,9 +13,13 @@ final class Bridge {
         this.a = a;
     }
 
+    /** Only our own site (lessonguruodisha.com, with or without www) may use the bridge. */
     private boolean trusted() {
         String u = a.currentUrl;
-        return u != null && (u.startsWith(MainActivity.BASE + "/") || u.equals(MainActivity.BASE));
+        if (u == null) return false;
+        Uri p = Uri.parse(u);
+        String h = p.getHost() == null ? "" : p.getHost().toLowerCase(java.util.Locale.US);
+        return "https".equals(p.getScheme()) && (h.equals(MainActivity.HOST) || h.equals("www." + MainActivity.HOST));
     }
 
     @JavascriptInterface

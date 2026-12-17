@@ -451,6 +451,10 @@ public class MainActivity extends Activity {
         @Override
         public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
             Uri u = Uri.parse(url == null ? "" : url);
+            if (PlayBilling.AVAILABLE && u.getHost() != null && u.getHost().endsWith(HOST) && isPlansPath(u.getPath())) {
+                view.loadUrl(BASE + "/my-plan"); // Play version: plans are bought with Google Play there
+                return;
+            }
             if (!BuildInfo.DIRECT && u.getHost() != null && u.getHost().endsWith(HOST) && isPurchasePath(u.getPath())) {
                 // e.g. a Next.js <Link> into the store: step back out and explain
                 if (view.canGoBack()) view.goBack();
@@ -558,6 +562,10 @@ public class MainActivity extends Activity {
             if (isPaymentHost(Uri.parse(currentUrl == null ? "" : currentUrl).getHost())) return false;
             if (isInternalHost(host)) {
                 String path = uri.getPath() == null ? "" : uri.getPath().toLowerCase(Locale.US);
+                if (PlayBilling.AVAILABLE && host.endsWith(HOST) && isPlansPath(path)) {
+                    web.loadUrl(BASE + "/my-plan");
+                    return true;
+                }
                 if (!BuildInfo.DIRECT && host.endsWith(HOST) && isPurchasePath(path)) {
                     showPurchaseNotice();
                     return true;
@@ -608,6 +616,12 @@ public class MainActivity extends Activity {
      * Pages that sell something. The app is consumption-only (Google Play Payments policy): teachers
      * buy on the website, and purchased content (My Library, orders, viewer) stays available here.
      */
+    static boolean isPlansPath(String path) {
+        if (path == null) return false;
+        String p = path.toLowerCase(Locale.US);
+        return p.equals("/plans") || p.equals("/plans/");
+    }
+
     static boolean isPurchasePath(String path) {
         if (path == null) return false;
         String p = path.toLowerCase(Locale.US);
